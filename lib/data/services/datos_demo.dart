@@ -40,7 +40,7 @@ abstract final class DatosDemo {
       capacidad: 1,
       tipo: 'Necesidades',
       descripcion: 'Espacio privado de uso individual.',
-      imagen: 'assets/images/pimiento-sorpresa.jpeg',
+      imagen: 'assets/images/wc.png',
       precioPorHora: 20,
     ),
   ];
