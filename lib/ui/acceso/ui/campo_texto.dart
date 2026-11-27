@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:reservas_tardo/ui/core/ui/app_colors.dart';
 
 class CampoTexto extends StatelessWidget {
   final String texto;
@@ -12,7 +13,7 @@ class CampoTexto extends StatelessWidget {
     super.key,
     required this.texto,
     this.ocultarTexto = false,
-    this.ancho = 300,
+    this.ancho = double.infinity,
     this.alto = 60,
     this.controller,
     this.tipoTeclado = TextInputType.text,
@@ -27,7 +28,7 @@ class CampoTexto extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
-          color: const Color(0xFF5C5F9E),
+          color: AppColors.azul,
         ),
         child: Center(
           child: TextFormField(

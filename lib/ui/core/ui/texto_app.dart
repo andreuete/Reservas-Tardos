@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:reservas_tardo/ui/core/ui/app_colors.dart';
 
 enum TipoTexto { titulo, subtitulo, cuerpo, descripcion }
 
@@ -20,7 +21,7 @@ class TextoApp extends StatelessWidget {
       TipoTexto.titulo => const TextStyle(
         fontSize: 48,
         fontWeight: FontWeight.bold,
-      ).copyWith(color: claro ? Colors.white : const Color(0xFF120B0B)),
+      ).copyWith(color: claro ? Colors.white : AppColors.texto),
       TipoTexto.subtitulo => const TextStyle(
         fontSize: 24,
         fontWeight: FontWeight.w600,
@@ -30,9 +31,7 @@ class TextoApp extends StatelessWidget {
         color: claro ? Colors.white : null,
       ),
       TipoTexto.descripcion => const TextStyle(fontSize: 13).copyWith(
-        color: claro
-            ? const Color(0xFFD3D1D1)
-            : const Color.fromARGB(255, 34, 30, 30),
+        color: claro ? const Color(0xFFD3D1D1) : const Color(0xFF221E1E),
       ),
     };
 

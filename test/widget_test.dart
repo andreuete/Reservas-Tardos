@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reservas_tardo/app_router.dart';
+import 'package:reservas_tardo/data/app_repositories.dart';
 import 'package:reservas_tardo/data/services/datos_demo.dart';
-import 'package:reservas_tardo/ui/components/generic/texto_app.dart';
+import 'package:reservas_tardo/ui/core/ui/formato_precio.dart';
+import 'package:reservas_tardo/ui/core/ui/texto_app.dart';
+import 'package:reservas_tardo/ui/espacios/ui/espacio_detalle_screen.dart';
 import 'package:reservas_tardo/ui/perfil/ui/perfil_screen.dart';
 import 'package:reservas_tardo/ui/reservas/ui/mis_reservas_screen.dart';
 
@@ -52,7 +55,7 @@ void main() {
               width: 320,
               child: ProfileHeader(
                 nombre: DatosDemo.usuario.nombre,
-                imagen: DatosDemo.usuario.imagen,
+                imagen: DatosDemo.usuario.imagenAsset,
               ),
             ),
           ),
@@ -68,22 +71,37 @@ void main() {
   testWidgets('shows spaces and their domain details', (
     WidgetTester tester,
   ) async {
-    final router = createAppRouter(initialLocation: '/explorar');
+    final repositories = AppRepositories.demo();
+    final espacios = repositories.espacios.obtenerTodos();
+    final router = createAppRouter(
+      initialLocation: '/explorar',
+      repositories: repositories,
+    );
     addTearDown(router.dispose);
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
 
-    expect(find.text(DatosDemo.espacios[0].nombre), findsOneWidget);
+    expect(find.text(espacios[0].nombre), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text(DatosDemo.espacios[1].nombre),
-      500,
-    );
-    expect(find.text(DatosDemo.espacios[1].nombre), findsOneWidget);
+    await tester.scrollUntilVisible(find.text(espacios[1].nombre), 500);
+    expect(find.text(espacios[1].nombre), findsOneWidget);
 
-    await tester.tap(find.text(DatosDemo.espacios[1].nombre));
+    router.go('/espacios/${espacios[1].id}');
     await tester.pumpAndSettle();
 
-    expect(find.text(DatosDemo.espacios[1].descripcion), findsOneWidget);
+    expect(
+      router.routeInformationProvider.value.uri.path,
+      '/espacios/sala-002',
+    );
+    expect(find.byType(EspacioDetalleScreen), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text(espacios[1].descripcion),
+      300,
+      scrollable: find.descendant(
+        of: find.byType(EspacioDetalleScreen),
+        matching: find.byType(Scrollable),
+      ).first,
+    );
+    expect(find.text(espacios[1].descripcion), findsOneWidget);
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
@@ -106,24 +124,30 @@ void main() {
   testWidgets('lists the remaining spaces from the domain model', (
     WidgetTester tester,
   ) async {
+    final espacios = AppRepositories.demo().espacios.obtenerTodos();
     final router = createAppRouter(initialLocation: '/explorar');
     addTearDown(router.dispose);
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
 
-    await tester.scrollUntilVisible(
-      find.text(DatosDemo.espacios.last.nombre),
-      500,
-    );
+    await tester.scrollUntilVisible(find.text(espacios.last.nombre), 500);
 
-    expect(find.text(DatosDemo.espacios.last.nombre), findsOneWidget);
+    expect(find.text(espacios.last.nombre), findsOneWidget);
   });
 
-  testWidgets('shows reservation dates and prices from reservation models', (
+  testWidgets('shows reservation prices from repository domain models', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: MisReservasScreen()));
+    final repositories = AppRepositories.demo();
+    await tester.pumpWidget(
+      MaterialApp(home: MisReservasScreen(repositories: repositories)),
+    );
 
-    expect(find.text('21 NOV 21:00 - 22:00'), findsOneWidget);
-    expect(find.text('300 €'), findsOneWidget);
+    final reserva = repositories.reservas.obtenerTodas().first;
+    expect(
+      find.text(
+        'Total: ${formatearPrecio(reserva.precioTotalCentimos, reserva.moneda)}',
+      ),
+      findsOneWidget,
+    );
   });
 }

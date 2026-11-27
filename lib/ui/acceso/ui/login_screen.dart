@@ -1,18 +1,26 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:reservas_tardo/ui/components/generic/texto_app.dart';
-import 'package:reservas_tardo/ui/components/login/campo_texto.dart';
+import 'package:reservas_tardo/data/repositories/usuarios_repository.dart';
+import 'package:reservas_tardo/ui/acceso/ui/campo_texto.dart';
+import 'package:reservas_tardo/ui/core/ui/texto_app.dart';
 import 'package:reservas_tardo/ui/core/ui/boton_grande.dart';
 import 'package:reservas_tardo/ui/core/ui/boton.dart';
+import 'package:reservas_tardo/ui/acceso/view_models/login_view_model.dart';
 
 class Login extends StatelessWidget {
   final bool mostrarFlecha;
+  final UsuariosRepository usuariosRepository;
 
-  const Login({super.key, this.mostrarFlecha = false});
+  const Login({
+    super.key,
+    required this.usuariosRepository,
+    this.mostrarFlecha = false,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final viewModel = LoginViewModel(usuariosRepository: usuariosRepository);
     return Scaffold(
       backgroundColor: const Color(0xFFF2E8C7),
       appBar: AppBar(
@@ -55,6 +63,10 @@ class Login extends StatelessWidget {
 
           const TextoApp(texto: "Iniciar sesión", tipo: TipoTexto.titulo),
           const SizedBox(height: 24),
+          Text(
+            'Acceso de demostración para ${viewModel.usuarioDemo.nombre} (${viewModel.usuarioDemo.correo}).',
+          ),
+          const SizedBox(height: 16),
 
           // Campo de Correo acortado y a la izquierda
           CampoTexto(

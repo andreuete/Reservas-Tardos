@@ -1,230 +1,352 @@
 import 'package:flutter/material.dart';
-import 'package:reservas_tardo/data/services/datos_demo.dart';
+import 'package:go_router/go_router.dart';
+import 'package:reservas_tardo/data/repositories/espacios_repository.dart';
+import 'package:reservas_tardo/data/repositories/usuarios_repository.dart';
 import 'package:reservas_tardo/domain/models/espacio.dart';
-import 'package:reservas_tardo/ui/components/generic/appbar_icono.dart';
-import 'package:reservas_tardo/ui/components/generic/texto_app.dart';
+import 'package:reservas_tardo/ui/core/ui/app_bar_tardo.dart';
+import 'package:reservas_tardo/ui/core/ui/app_colors.dart';
+import 'package:reservas_tardo/ui/core/ui/formato_precio.dart';
+import 'package:reservas_tardo/ui/core/ui/texto_app.dart';
+import 'package:reservas_tardo/ui/reservas/view_models/nueva_reserva_view_model.dart';
 
 class NuevaReservaScreen extends StatefulWidget {
-  const NuevaReservaScreen({super.key});
+  final EspaciosRepository espaciosRepository;
+  final UsuariosRepository usuariosRepository;
+  final String? espacioInicialId;
+
+  const NuevaReservaScreen({
+    super.key,
+    required this.espaciosRepository,
+    required this.usuariosRepository,
+    this.espacioInicialId,
+  });
 
   @override
   State<NuevaReservaScreen> createState() => _NuevaReservaScreenState();
 }
 
 class _NuevaReservaScreenState extends State<NuevaReservaScreen> {
-  Espacio _espacioSeleccionado = DatosDemo.espacios.first;
-  DateTime? _diaEntrada;
-  TimeOfDay? _horaEntrada;
-  DateTime? _diaSalida;
-  TimeOfDay? _horaSalida;
+  late final NuevaReservaViewModel _viewModel;
 
-  String _formatearDia(DateTime? dia) {
-    if (dia == null) return 'Seleccionar';
-    return '${dia.day.toString().padLeft(2, '0')}/${dia.month.toString().padLeft(2, '0')}/${dia.year}';
-  }
-
-  String _formatearHora(TimeOfDay? hora) {
-    if (hora == null) return 'Seleccionar';
-    return '${hora.hour.toString().padLeft(2, '0')}:${hora.minute.toString().padLeft(2, '0')}';
-  }
-
-  Future<void> _seleccionarDia({required bool esEntrada}) async {
-    final fechaInicial = esEntrada
-        ? _diaEntrada ?? DateTime.now()
-        : _diaSalida ?? _diaEntrada ?? DateTime.now();
-
-    final fecha = await showDatePicker(
-      context: context,
-      initialDate: fechaInicial,
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
+  @override
+  void initState() {
+    super.initState();
+    _viewModel = NuevaReservaViewModel(
+      espaciosRepository: widget.espaciosRepository,
+      usuario: widget.usuariosRepository.obtenerUsuarioDemo(),
+      espacioInicialId: widget.espacioInicialId,
     );
-
-    if (fecha != null) {
-      setState(() {
-        if (esEntrada) {
-          _diaEntrada = fecha;
-        } else {
-          _diaSalida = fecha;
-        }
-      });
-    }
   }
 
-  Future<void> _seleccionarHora({required bool esEntrada}) async {
-    final hora = await showTimePicker(
-      context: context,
-      initialTime: esEntrada
-          ? _horaEntrada ?? TimeOfDay.now()
-          : _horaSalida ?? TimeOfDay.now(),
+  @override
+  void dispose() {
+    _viewModel.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _viewModel,
+      builder: (context, _) {
+        final espacio = _viewModel.espacioSeleccionado;
+        return Scaffold(
+          appBar: AppBarTardo(
+            titulo: 'Nueva reserva',
+            onBack: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go('/explorar');
+              }
+            },
+            onPerfil: () => context.push('/perfil'),
+          ),
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              const TextoApp(
+                texto: 'Espacio seleccionado',
+                tipo: TipoTexto.subtitulo,
+              ),
+              const SizedBox(height: 8),
+              _selectorEspacio(espacio),
+              const SizedBox(height: 20),
+              const TextoApp(texto: 'Actividad', tipo: TipoTexto.subtitulo),
+              DropdownButtonFormField<String>(
+                key: ValueKey(_viewModel.actividadSeleccionada),
+                initialValue: _viewModel.actividadSeleccionada,
+                decoration: const InputDecoration(
+                  labelText: 'Actividad admitida',
+                  border: OutlineInputBorder(),
+                ),
+                items: _viewModel.actividades
+                    .map(
+                      (actividad) => DropdownMenuItem(
+                        value: actividad,
+                        child: Text(actividad),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (actividad) {
+                  if (actividad != null) {
+                    _viewModel.seleccionarActividad(actividad);
+                  }
+                },
+              ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<int>(
+                key: ValueKey(_viewModel.asistentes),
+                initialValue: _viewModel.asistentes,
+                decoration: const InputDecoration(
+                  labelText: 'Número de asistentes',
+                  border: OutlineInputBorder(),
+                ),
+                items: List.generate(
+                  espacio.aforo,
+                  (index) => DropdownMenuItem(
+                    value: index + 1,
+                    child: Text('${index + 1}'),
+                  ),
+                ),
+                onChanged: (asistentes) {
+                  if (asistentes != null) {
+                    _viewModel.seleccionarAsistentes(asistentes);
+                  }
+                },
+              ),
+              const SizedBox(height: 24),
+              const TextoApp(texto: 'Fecha y hora', tipo: TipoTexto.subtitulo),
+              const SizedBox(height: 8),
+              _selectorFechaHora(
+                etiqueta: 'Inicio',
+                fecha: _viewModel.inicio,
+                seleccionarDia: () => _seleccionarDia(esInicio: true),
+                seleccionarHora: () => _seleccionarHora(esInicio: true),
+              ),
+              const SizedBox(height: 12),
+              _selectorFechaHora(
+                etiqueta: 'Fin',
+                fecha: _viewModel.fin,
+                seleccionarDia: () => _seleccionarDia(esInicio: false),
+                seleccionarHora: () => _seleccionarHora(esInicio: false),
+              ),
+              if (!_viewModel.horarioValido)
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: Text(
+                    'La hora de fin debe ser posterior a la de inicio.',
+                    style: TextStyle(color: Colors.red),
+                  ),
+                ),
+              if (_viewModel.horarioValido &&
+                  !_viewModel.disponibilidadValida)
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: Text(
+                    'El horario elegido no está disponible para este espacio.',
+                    style: TextStyle(color: Colors.red),
+                  ),
+                ),
+              const SizedBox(height: 24),
+              const TextoApp(
+                texto: 'Servicios adicionales',
+                tipo: TipoTexto.subtitulo,
+              ),
+              if (espacio.serviciosDisponibles.isEmpty)
+                const Text('Este espacio no ofrece extras.')
+              else
+                ...espacio.serviciosDisponibles.map(
+                  (servicio) => CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: _viewModel.extrasSeleccionados.contains(servicio.id),
+                    title: Text(servicio.nombre),
+                    subtitle: Text(
+                      '${servicio.descripcion}\n${formatearPrecio(servicio.precioCentimos, espacio.moneda)} por reserva',
+                    ),
+                    controlAffinity: ListTileControlAffinity.leading,
+                    onChanged: (_) => _viewModel.alternarExtra(servicio.id),
+                  ),
+                ),
+              const SizedBox(height: 20),
+              _resumenPrecio(),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: _viewModel.puedeConfirmar
+                    ? () => context.push(
+                        '/confirmacion',
+                        extra: _viewModel.crearReserva(),
+                      )
+                    : null,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.verde,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                icon: const Icon(Icons.check_circle_outline),
+                label: const Text('Revisar y confirmar'),
+              ),
+            ],
+          ),
+        );
+      },
     );
-
-    if (hora != null) {
-      setState(() {
-        if (esEntrada) {
-          _horaEntrada = hora;
-        } else {
-          _horaSalida = hora;
-        }
-      });
-    }
   }
 
-  Widget _selector({
+  Widget _selectorEspacio(Espacio espacio) {
+    return DropdownButtonFormField<Espacio>(
+      key: ValueKey(espacio.id),
+      initialValue: espacio,
+      decoration: const InputDecoration(
+        labelText: 'Espacio',
+        border: OutlineInputBorder(),
+      ),
+      isExpanded: true,
+      items: _viewModel.espacios
+          .map(
+            (elemento) => DropdownMenuItem(
+              value: elemento,
+              child: Text(elemento.nombre, overflow: TextOverflow.ellipsis),
+            ),
+          )
+          .toList(),
+      onChanged: (seleccionado) {
+        if (seleccionado != null) {
+          _viewModel.seleccionarEspacio(seleccionado.id);
+        }
+      },
+    );
+  }
+
+  Widget _selectorFechaHora({
     required String etiqueta,
-    required String valor,
-    required IconData icono,
-    required VoidCallback onTap,
+    required DateTime fecha,
+    required VoidCallback seleccionarDia,
+    required VoidCallback seleccionarHora,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          etiqueta,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-        ),
+        Text(etiqueta, style: const TextStyle(fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
-        InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(8),
-          child: InputDecorator(
-            decoration: InputDecoration(
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 14,
-              ),
-              suffixIcon: Icon(icono),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            OutlinedButton.icon(
+              onPressed: seleccionarDia,
+              icon: const Icon(Icons.calendar_today),
+              label: Text(_formatearDia(fecha)),
             ),
-            child: Text(valor),
-          ),
+            OutlinedButton.icon(
+              onPressed: seleccionarHora,
+              icon: const Icon(Icons.schedule),
+              label: Text(_formatearHora(fecha)),
+            ),
+          ],
         ),
       ],
     );
   }
 
-  DateTime? _fechaHoraCompleta(DateTime? dia, TimeOfDay? hora) {
-    if (dia == null || hora == null) return null;
-    return DateTime(dia.year, dia.month, dia.day, hora.hour, hora.minute);
-  }
-
-  void _reservar() {
-    if (_diaEntrada == null ||
-        _horaEntrada == null ||
-        _diaSalida == null ||
-        _horaSalida == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Completa el día y la hora de entrada y salida'),
+  Widget _resumenPrecio() {
+    final espacio = _viewModel.espacioSeleccionado;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const TextoApp(texto: 'Desglose', tipo: TipoTexto.subtitulo),
+            const SizedBox(height: 8),
+            _filaPrecio('Duración', '${_viewModel.duracion.inMinutes / 60} h'),
+            _filaPrecio(
+              'Tarifa por hora',
+              formatearPrecio(_viewModel.precioHoraCentimos, espacio.moneda),
+            ),
+            _filaPrecio(
+              'Subtotal del espacio',
+              formatearPrecio(
+                _viewModel.subtotalEspacioCentimos,
+                espacio.moneda,
+              ),
+            ),
+            _filaPrecio(
+              'Subtotal de extras',
+              formatearPrecio(
+                _viewModel.subtotalExtrasCentimos,
+                espacio.moneda,
+              ),
+            ),
+            const Divider(),
+            _filaPrecio(
+              'Total',
+              formatearPrecio(_viewModel.precioTotalCentimos, espacio.moneda),
+              negrita: true,
+            ),
+          ],
         ),
-      );
-      return;
-    }
-
-    final entrada = _fechaHoraCompleta(_diaEntrada, _horaEntrada)!;
-    final salida = _fechaHoraCompleta(_diaSalida, _horaSalida)!;
-
-    if (!salida.isAfter(entrada)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('La salida debe ser posterior a la entrada'),
-        ),
-      );
-      return;
-    }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Reserva solicitada para ${_espacioSeleccionado.nombre}'),
       ),
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppbarIcono(nombrePagina: "Nueva reserva"),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+  Widget _filaPrecio(String etiqueta, String valor, {bool negrita = false}) {
+    final estilo = TextStyle(
+      fontWeight: negrita ? FontWeight.bold : FontWeight.normal,
+      fontSize: negrita ? 18 : 15,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
         children: [
-          TextoApp(texto: "Selecciona el espacio", tipo: TipoTexto.subtitulo),
-
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            color: Color.fromARGB(255, 93, 145, 120),
-            child: DropdownButtonFormField<Espacio>(
-              initialValue: _espacioSeleccionado,
-              dropdownColor: const Color.fromARGB(255, 93, 145, 120),
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
-              ),
-              decoration: const InputDecoration(border: InputBorder.none),
-              items: DatosDemo.espacios
-                  .map(
-                    (espacio) => DropdownMenuItem(
-                      value: espacio,
-                      child: Text(espacio.nombre),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (espacio) {
-                if (espacio != null) {
-                  setState(() => _espacioSeleccionado = espacio);
-                }
-              },
-            ),
-          ),
-
-          const SizedBox(height: 24),
-          TextoApp(texto: "Entrada", tipo: TipoTexto.subtitulo),
-          const SizedBox(height: 12),
-          _selector(
-            etiqueta: 'Día de entrada',
-            valor: _formatearDia(_diaEntrada),
-            icono: Icons.calendar_today,
-            onTap: () => _seleccionarDia(esEntrada: true),
-          ),
-          const SizedBox(height: 12),
-          _selector(
-            etiqueta: 'Hora de entrada',
-            valor: _formatearHora(_horaEntrada),
-            icono: Icons.schedule,
-            onTap: () => _seleccionarHora(esEntrada: true),
-          ),
-
-          const SizedBox(height: 24),
-          TextoApp(texto: "Salida", tipo: TipoTexto.subtitulo),
-          const SizedBox(height: 12),
-          _selector(
-            etiqueta: 'Día de salida',
-            valor: _formatearDia(_diaSalida),
-            icono: Icons.calendar_today,
-            onTap: () => _seleccionarDia(esEntrada: false),
-          ),
-          const SizedBox(height: 12),
-          _selector(
-            etiqueta: 'Hora de salida',
-            valor: _formatearHora(_horaSalida),
-            icono: Icons.schedule,
-            onTap: () => _seleccionarHora(esEntrada: false),
-          ),
-
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: _reservar,
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color.fromARGB(255, 93, 145, 120),
-              padding: const EdgeInsets.symmetric(vertical: 16),
-            ),
-            child: const Text('Reservar', style: TextStyle(fontSize: 18)),
-          ),
+          Expanded(child: Text(etiqueta, style: estilo)),
+          Text(valor, style: estilo),
         ],
       ),
     );
   }
+
+  Future<void> _seleccionarDia({required bool esInicio}) async {
+    final hoy = DateTime.now();
+    final inicio = _viewModel.inicio;
+    final ultimoDia = DateTime(hoy.year, hoy.month, hoy.day + 6);
+    final primerDia = esInicio
+        ? DateTime(hoy.year, hoy.month, hoy.day)
+        : DateTime(inicio.year, inicio.month, inicio.day);
+    final actual = esInicio ? _viewModel.inicio : _viewModel.fin;
+    final inicial = actual.isBefore(primerDia) ? primerDia : actual;
+
+    final fecha = await showDatePicker(
+      context: context,
+      initialDate: inicial,
+      firstDate: primerDia,
+      lastDate: ultimoDia,
+    );
+    if (!mounted || fecha == null) return;
+    if (esInicio) {
+      _viewModel.seleccionarDiaInicio(fecha);
+    } else {
+      _viewModel.seleccionarDiaFin(fecha);
+    }
+  }
+
+  Future<void> _seleccionarHora({required bool esInicio}) async {
+    final fecha = esInicio ? _viewModel.inicio : _viewModel.fin;
+    final hora = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(fecha),
+    );
+    if (!mounted || hora == null) return;
+    if (esInicio) {
+      _viewModel.seleccionarHoraInicio(hora);
+    } else {
+      _viewModel.seleccionarHoraFin(hora);
+    }
+  }
+
+  String _formatearDia(DateTime fecha) =>
+      '${fecha.day.toString().padLeft(2, '0')}/${fecha.month.toString().padLeft(2, '0')}/${fecha.year}';
+
+  String _formatearHora(DateTime fecha) =>
+      '${fecha.hour.toString().padLeft(2, '0')}:${fecha.minute.toString().padLeft(2, '0')}';
 }

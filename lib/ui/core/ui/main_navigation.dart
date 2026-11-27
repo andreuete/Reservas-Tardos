@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:reservas_tardo/ui/core/ui/app_colors.dart';
 
 class MainNavigation extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
@@ -18,9 +19,9 @@ class MainNavigation extends StatelessWidget {
           initialLocation: index == navigationShell.currentIndex,
         ),
         type: BottomNavigationBarType.fixed,
-        backgroundColor: Colors.white,
-        selectedItemColor: Colors.deepPurple,
-        unselectedItemColor: Colors.grey,
+        backgroundColor: AppColors.fondo,
+        selectedItemColor: AppColors.morado,
+        unselectedItemColor: AppColors.texto,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Explorar'),
           BottomNavigationBarItem(icon: Icon(Icons.add), label: 'Reservar'),

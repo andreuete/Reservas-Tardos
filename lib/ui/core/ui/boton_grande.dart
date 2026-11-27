@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:reservas_tardo/ui/core/ui/app_colors.dart';
 
 class BotonGrande extends StatelessWidget {
   final String texto;
@@ -19,7 +20,7 @@ class BotonGrande extends StatelessWidget {
       child: FilledButton.icon(
         onPressed: onPressed,
         style: FilledButton.styleFrom(
-          backgroundColor: const Color(0xFF5D9178),
+          backgroundColor: AppColors.verde,
           foregroundColor: Colors.black,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         ),

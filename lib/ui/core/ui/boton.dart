@@ -9,10 +9,10 @@ class Boton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FilledButton.icon(
+    return FilledButton(
       onPressed: onPressed,
       style: FilledButton.styleFrom(backgroundColor: color),
-      label: Text(texto, style: const TextStyle(fontSize: 18)),
+      child: Text(texto, style: const TextStyle(fontSize: 18)),
     );
   }
 }

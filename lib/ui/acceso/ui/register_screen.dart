@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:reservas_tardo/ui/components/generic/texto_app.dart';
-import 'package:reservas_tardo/ui/components/login/campo_texto.dart';
+import 'package:reservas_tardo/ui/acceso/ui/campo_texto.dart';
+import 'package:reservas_tardo/ui/core/ui/texto_app.dart';
 import 'package:reservas_tardo/ui/core/ui/boton_grande.dart';
 import 'package:reservas_tardo/ui/core/ui/boton.dart';
 import 'package:flutter/cupertino.dart';
@@ -82,13 +82,13 @@ class Register extends StatelessWidget {
                           ),
                           SizedBox(height: 12),
                           Text(
-                            "¡Registro completado!",
+                            "Registro simulado",
                             textAlign: TextAlign.center,
                           ),
                         ],
                       ),
                       content: const Text(
-                        "Te has registrado correctamente.",
+                        "Esta versión de demostración no guarda los datos de la cuenta.",
                         textAlign: TextAlign.center,
                       ),
                       actions: [
