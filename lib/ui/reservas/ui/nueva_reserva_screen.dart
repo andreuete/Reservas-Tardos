@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:reservas_tardo/data/services/datos_demo.dart';
 import 'package:reservas_tardo/domain/models/espacio.dart';
-import 'package:reservas_tardo/ui/components/generic/AppbarIcono.dart';
-import 'package:reservas_tardo/ui/components/generic/TextoApp.dart';
+import 'package:reservas_tardo/ui/components/generic/appbar_icono.dart';
+import 'package:reservas_tardo/ui/components/generic/texto_app.dart';
 
 class NuevaReservaScreen extends StatefulWidget {
   const NuevaReservaScreen({super.key});
@@ -17,8 +17,6 @@ class _NuevaReservaScreenState extends State<NuevaReservaScreen> {
   TimeOfDay? _horaEntrada;
   DateTime? _diaSalida;
   TimeOfDay? _horaSalida;
-
-  final _formKey = GlobalKey<FormState>();
 
   String _formatearDia(DateTime? dia) {
     if (dia == null) return 'Seleccionar';
@@ -147,88 +145,85 @@ class _NuevaReservaScreenState extends State<NuevaReservaScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppbarIcono(NombrePagina: "Nueva reserva"),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            TextoApp(texto: "Selecciona el espacio", tipo: TipoTexto.subtitulo),
+      appBar: AppbarIcono(nombrePagina: "Nueva reserva"),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          TextoApp(texto: "Selecciona el espacio", tipo: TipoTexto.subtitulo),
 
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              color: Color.fromARGB(255, 93, 145, 120),
-              child: DropdownButtonFormField<Espacio>(
-                initialValue: _espacioSeleccionado,
-                dropdownColor: const Color.fromARGB(255, 93, 145, 120),
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
-                ),
-                decoration: const InputDecoration(border: InputBorder.none),
-                items: DatosDemo.espacios
-                    .map(
-                      (espacio) => DropdownMenuItem(
-                        value: espacio,
-                        child: Text(espacio.nombre),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (espacio) {
-                  if (espacio != null) {
-                    setState(() => _espacioSeleccionado = espacio);
-                  }
-                },
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            color: Color.fromARGB(255, 93, 145, 120),
+            child: DropdownButtonFormField<Espacio>(
+              initialValue: _espacioSeleccionado,
+              dropdownColor: const Color.fromARGB(255, 93, 145, 120),
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
               ),
+              decoration: const InputDecoration(border: InputBorder.none),
+              items: DatosDemo.espacios
+                  .map(
+                    (espacio) => DropdownMenuItem(
+                      value: espacio,
+                      child: Text(espacio.nombre),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (espacio) {
+                if (espacio != null) {
+                  setState(() => _espacioSeleccionado = espacio);
+                }
+              },
             ),
+          ),
 
-            const SizedBox(height: 24),
-            TextoApp(texto: "Entrada", tipo: TipoTexto.subtitulo),
-            const SizedBox(height: 12),
-            _selector(
-              etiqueta: 'Día de entrada',
-              valor: _formatearDia(_diaEntrada),
-              icono: Icons.calendar_today,
-              onTap: () => _seleccionarDia(esEntrada: true),
-            ),
-            const SizedBox(height: 12),
-            _selector(
-              etiqueta: 'Hora de entrada',
-              valor: _formatearHora(_horaEntrada),
-              icono: Icons.schedule,
-              onTap: () => _seleccionarHora(esEntrada: true),
-            ),
+          const SizedBox(height: 24),
+          TextoApp(texto: "Entrada", tipo: TipoTexto.subtitulo),
+          const SizedBox(height: 12),
+          _selector(
+            etiqueta: 'Día de entrada',
+            valor: _formatearDia(_diaEntrada),
+            icono: Icons.calendar_today,
+            onTap: () => _seleccionarDia(esEntrada: true),
+          ),
+          const SizedBox(height: 12),
+          _selector(
+            etiqueta: 'Hora de entrada',
+            valor: _formatearHora(_horaEntrada),
+            icono: Icons.schedule,
+            onTap: () => _seleccionarHora(esEntrada: true),
+          ),
 
-            const SizedBox(height: 24),
-            TextoApp(texto: "Salida", tipo: TipoTexto.subtitulo),
-            const SizedBox(height: 12),
-            _selector(
-              etiqueta: 'Día de salida',
-              valor: _formatearDia(_diaSalida),
-              icono: Icons.calendar_today,
-              onTap: () => _seleccionarDia(esEntrada: false),
-            ),
-            const SizedBox(height: 12),
-            _selector(
-              etiqueta: 'Hora de salida',
-              valor: _formatearHora(_horaSalida),
-              icono: Icons.schedule,
-              onTap: () => _seleccionarHora(esEntrada: false),
-            ),
+          const SizedBox(height: 24),
+          TextoApp(texto: "Salida", tipo: TipoTexto.subtitulo),
+          const SizedBox(height: 12),
+          _selector(
+            etiqueta: 'Día de salida',
+            valor: _formatearDia(_diaSalida),
+            icono: Icons.calendar_today,
+            onTap: () => _seleccionarDia(esEntrada: false),
+          ),
+          const SizedBox(height: 12),
+          _selector(
+            etiqueta: 'Hora de salida',
+            valor: _formatearHora(_horaSalida),
+            icono: Icons.schedule,
+            onTap: () => _seleccionarHora(esEntrada: false),
+          ),
 
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _reservar,
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color.fromARGB(255, 93, 145, 120),
-                padding: const EdgeInsets.symmetric(vertical: 16),
-              ),
-              child: const Text('Reservar', style: TextStyle(fontSize: 18)),
+          const SizedBox(height: 24),
+          FilledButton(
+            onPressed: _reservar,
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color.fromARGB(255, 93, 145, 120),
+              padding: const EdgeInsets.symmetric(vertical: 16),
             ),
-          ],
-        ),
+            child: const Text('Reservar', style: TextStyle(fontSize: 18)),
+          ),
+        ],
       ),
     );
   }

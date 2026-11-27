@@ -2,10 +2,44 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reservas_tardo/app_router.dart';
 import 'package:reservas_tardo/data/services/datos_demo.dart';
+import 'package:reservas_tardo/ui/components/generic/texto_app.dart';
 import 'package:reservas_tardo/ui/perfil/ui/perfil_screen.dart';
 import 'package:reservas_tardo/ui/reservas/ui/mis_reservas_screen.dart';
 
 void main() {
+  testWidgets('supports dark and light text with the shared component', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Column(
+          children: [
+            TextoApp(texto: 'Dark title', tipo: TipoTexto.titulo),
+            TextoApp(texto: 'Light title', tipo: TipoTexto.titulo, claro: true),
+            TextoApp(
+              texto: 'Light description',
+              tipo: TipoTexto.descripcion,
+              claro: true,
+            ),
+          ],
+        ),
+      ),
+    );
+
+    expect(
+      tester.widget<Text>(find.text('Dark title')).style?.color,
+      const Color(0xFF120B0B),
+    );
+    expect(
+      tester.widget<Text>(find.text('Light title')).style?.color,
+      Colors.white,
+    );
+    expect(
+      tester.widget<Text>(find.text('Light description')).style?.color,
+      const Color(0xFFD3D1D1),
+    );
+  });
+
   testWidgets('fits the profile username on a narrow screen', (
     WidgetTester tester,
   ) async {

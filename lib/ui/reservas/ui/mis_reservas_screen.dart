@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:reservas_tardo/data/services/datos_demo.dart';
-import 'package:reservas_tardo/ui/components/generic/AppbarIcono.dart';
+import 'package:reservas_tardo/ui/components/generic/appbar_icono.dart';
 import 'package:reservas_tardo/ui/core/ui/reserva_tarjeta.dart';
 
 class MisReservasScreen extends StatelessWidget {
@@ -9,7 +9,7 @@ class MisReservasScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppbarIcono(NombrePagina: "Mis reservas"),
+      appBar: AppbarIcono(nombrePagina: "Mis reservas"),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: DatosDemo.reservas

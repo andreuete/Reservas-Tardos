@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 class AppbarIcono extends StatelessWidget implements PreferredSizeWidget {
-  final String NombrePagina;
+  final String nombrePagina;
   final bool icono;
   final String fallbackRoute;
 
   const AppbarIcono({
     super.key,
-    required this.NombrePagina,
+    required this.nombrePagina,
     this.icono = true,
     this.fallbackRoute = '/explorar',
   });
@@ -19,7 +19,7 @@ class AppbarIcono extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      title: Text(NombrePagina),
+      title: Text(nombrePagina),
       titleTextStyle: TextStyle(
         fontSize: 18,
         color: Colors.white,

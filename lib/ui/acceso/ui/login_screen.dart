@@ -1,8 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:reservas_tardo/ui/components/generic/TextoApp.dart';
-import 'package:reservas_tardo/ui/components/login/ContainerForm.dart';
+import 'package:reservas_tardo/ui/components/generic/texto_app.dart';
+import 'package:reservas_tardo/ui/components/login/campo_texto.dart';
 import 'package:reservas_tardo/ui/core/ui/boton_grande.dart';
 import 'package:reservas_tardo/ui/core/ui/boton.dart';
 

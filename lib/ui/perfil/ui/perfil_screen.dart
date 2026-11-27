@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:reservas_tardo/data/services/datos_demo.dart';
-import 'package:reservas_tardo/ui/components/generic/TextoApp.dart';
+import 'package:reservas_tardo/ui/components/generic/texto_app.dart';
 import 'package:reservas_tardo/ui/core/ui/boton_perfil.dart';
 
 class ProfileHeader extends StatelessWidget {
@@ -174,9 +174,6 @@ class UserProfile extends StatelessWidget {
                   texto: "Mis eventos",
                   icono: CupertinoIcons.person_3_fill,
                   color: Colors.white,
-                  onPressed: () {
-                    print("Mis eventos");
-                  },
                 ),
               ),
 
@@ -188,9 +185,6 @@ class UserProfile extends StatelessWidget {
                   texto: "Configuración",
                   icono: CupertinoIcons.gear_solid,
                   color: Colors.white,
-                  onPressed: () {
-                    print("Mi perfil");
-                  },
                 ),
               ),
             ],

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:reservas_tardo/domain/models/reserva.dart';
-import 'package:reservas_tardo/ui/components/generic/TextoAppBlanco.dart';
+import 'package:reservas_tardo/ui/components/generic/texto_app.dart';
 
 class ReservaTarjeta extends StatelessWidget {
   final Reserva reserva;
@@ -34,7 +34,7 @@ class ReservaTarjeta extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 12),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Color.fromARGB(255, 93, 145, 120),
+        color: const Color(0xFF5D9178),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -42,16 +42,18 @@ class ReservaTarjeta extends StatelessWidget {
           Align(
             // TITULO
             alignment: Alignment.centerLeft,
-            child: TextoAppBlanco(
+            child: TextoApp(
               texto: reserva.espacio.nombre,
               tipo: TipoTexto.subtitulo,
+              claro: true,
             ),
           ),
           Align(
             alignment: Alignment.centerLeft,
-            child: TextoAppBlanco(
+            child: TextoApp(
               texto: reserva.espacio.zona,
               tipo: TipoTexto.descripcion,
+              claro: true,
             ),
           ),
           Row(
@@ -60,10 +62,11 @@ class ReservaTarjeta extends StatelessWidget {
                 flex: 3,
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: TextoAppBlanco(
+                  child: TextoApp(
                     texto:
                         "${_formatearFecha(reserva.inicio)} ${_formatearHora(reserva.inicio)} - ${_formatearHora(reserva.fin)}",
                     tipo: TipoTexto.cuerpo,
+                    claro: true,
                   ),
                 ),
               ),
@@ -71,9 +74,10 @@ class ReservaTarjeta extends StatelessWidget {
                 flex: 1,
                 child: Align(
                   alignment: Alignment.center,
-                  child: TextoAppBlanco(
+                  child: TextoApp(
                     texto: "${reserva.precio.toStringAsFixed(0)} €",
                     tipo: TipoTexto.cuerpo,
+                    claro: true,
                   ),
                 ),
               ),
@@ -81,9 +85,10 @@ class ReservaTarjeta extends StatelessWidget {
           ),
           Align(
             alignment: Alignment.centerLeft,
-            child: TextoAppBlanco(
+            child: TextoApp(
               texto: "Ver detalles ->",
               tipo: TipoTexto.descripcion,
+              claro: true,
             ),
           ),
         ],
