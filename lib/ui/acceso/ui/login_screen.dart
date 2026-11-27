@@ -1,11 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:reservas_tardo/ui/acceso/ui/register_screen.dart';
+import 'package:go_router/go_router.dart';
 import 'package:reservas_tardo/ui/components/generic/TextoApp.dart';
 import 'package:reservas_tardo/ui/components/login/ContainerForm.dart';
 import 'package:reservas_tardo/ui/core/ui/boton_grande.dart';
 import 'package:reservas_tardo/ui/core/ui/boton.dart';
-import 'package:reservas_tardo/ui/core/ui/main_navigation.dart';
 
 class Login extends StatelessWidget {
   final bool mostrarFlecha;
@@ -18,7 +17,18 @@ class Login extends StatelessWidget {
       backgroundColor: const Color(0xFFF2E8C7),
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        leading: mostrarFlecha ? const BackButton(color: Colors.white) : null,
+        leading: mostrarFlecha
+            ? BackButton(
+                color: Colors.white,
+                onPressed: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go('/registro');
+                  }
+                },
+              )
+            : null,
         leadingWidth: mostrarFlecha ? 56 : 0,
         title: const Text("Reservas Tardos · Login"),
         titleTextStyle: TextStyle(
@@ -66,12 +76,7 @@ class Login extends StatelessWidget {
                 texto: "ENTRAR",
                 icono: CupertinoIcons.square_arrow_right,
                 onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const MainNavigation(),
-                    ),
-                  );
+                  context.go('/explorar');
                 },
               ),
             ],
@@ -95,10 +100,7 @@ class Login extends StatelessWidget {
                 texto: "Crear cuenta",
                 color: Color(0xFFA753AD),
                 onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const Register()),
-                  );
+                  context.push('/registro');
                 },
               ),
             ),

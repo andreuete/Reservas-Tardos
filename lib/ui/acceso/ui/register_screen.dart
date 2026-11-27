@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:reservas_tardo/ui/acceso/ui/login_screen.dart';
+import 'package:go_router/go_router.dart';
 import 'package:reservas_tardo/ui/components/generic/TextoApp.dart';
 import 'package:reservas_tardo/ui/components/login/ContainerForm.dart';
 import 'package:reservas_tardo/ui/core/ui/boton_grande.dart';
@@ -22,7 +22,16 @@ class Register extends StatelessWidget {
           fontStyle: FontStyle.italic,
         ),
         backgroundColor: Color.fromARGB(255, 18, 11, 11),
-        leading: const BackButton(color: Colors.white),
+        leading: BackButton(
+          color: Colors.white,
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/login');
+            }
+          },
+        ),
         // elevation: 0,
       ),
       body: ListView(
@@ -59,9 +68,10 @@ class Register extends StatelessWidget {
                 texto: "REGISTRAR",
                 icono: CupertinoIcons.person_crop_circle_fill,
                 onPressed: () {
+                  final router = GoRouter.of(context);
                   showDialog(
                     context: context,
-                    builder: (context) => AlertDialog(
+                    builder: (dialogContext) => AlertDialog(
                       backgroundColor: Colors.white,
                       title: const Column(
                         children: [
@@ -84,14 +94,8 @@ class Register extends StatelessWidget {
                       actions: [
                         TextButton(
                           onPressed: () {
-                            Navigator.pop(context); // Cierra el AlertDialog
-
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const Login(),
-                              ),
-                            );
+                            Navigator.pop(dialogContext);
+                            router.go('/login');
                           },
                           child: const Text(
                             "Aceptar",
@@ -124,12 +128,7 @@ class Register extends StatelessWidget {
                 texto: "Iniciar sesión",
                 color: Color(0xFFA753AD),
                 onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const Login(mostrarFlecha: true),
-                    ),
-                  );
+                  context.push('/login?mostrarFlecha=true');
                 },
               ),
             ),

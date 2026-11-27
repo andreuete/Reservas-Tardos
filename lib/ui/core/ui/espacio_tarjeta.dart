@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:reservas_tardo/domain/models/espacio.dart';
 import 'package:reservas_tardo/ui/components/generic/TextoAppBlanco.dart';
-import 'package:reservas_tardo/ui/espacios/ui/espacio_detalle_screen.dart';
 
 class EspacioTarjeta extends StatelessWidget {
   final Espacio espacio;
@@ -12,12 +12,7 @@ class EspacioTarjeta extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => EspacioDetalleScreen(espacio: espacio),
-          ),
-        );
+        context.push('/espacios/${espacio.id}');
       },
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 12),

@@ -10,7 +10,10 @@ class EspaciosScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppbarIcono(NombrePagina: "Reservas Tardo"),
+      appBar: AppbarIcono(
+        NombrePagina: "Reservas Tardo",
+        fallbackRoute: '/login',
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

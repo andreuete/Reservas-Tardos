@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:reservas_tardo/data/services/datos_demo.dart';
 import 'package:reservas_tardo/ui/components/generic/TextoApp.dart';
 import 'package:reservas_tardo/ui/core/ui/boton_perfil.dart';
@@ -49,7 +50,16 @@ class UserProfile extends StatelessWidget {
           fontStyle: FontStyle.italic,
         ),
         backgroundColor: Color.fromARGB(255, 18, 11, 11),
-        leading: const BackButton(color: Colors.white),
+        leading: BackButton(
+          color: Colors.white,
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/explorar');
+            }
+          },
+        ),
       ),
 
       body: ListView(
@@ -152,9 +162,7 @@ class UserProfile extends StatelessWidget {
                   texto: "Mis reservas",
                   icono: CupertinoIcons.calendar,
                   color: Colors.white,
-                  onPressed: () {
-                    print("Mis reservas");
-                  },
+                  onPressed: () => context.go('/mis-reservas'),
                 ),
               ),
 

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:reservas_tardo/app_router.dart';
 import 'package:reservas_tardo/data/services/datos_demo.dart';
-import 'package:reservas_tardo/ui/espacios/ui/espacios_screen.dart';
 import 'package:reservas_tardo/ui/perfil/ui/perfil_screen.dart';
 import 'package:reservas_tardo/ui/reservas/ui/mis_reservas_screen.dart';
 
@@ -34,23 +34,47 @@ void main() {
   testWidgets('shows spaces and their domain details', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: EspaciosScreen()));
+    final router = createAppRouter(initialLocation: '/explorar');
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
 
     expect(find.text(DatosDemo.espacios[0].nombre), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text(DatosDemo.espacios[1].nombre),
+      500,
+    );
     expect(find.text(DatosDemo.espacios[1].nombre), findsOneWidget);
 
-    await tester.ensureVisible(find.text(DatosDemo.espacios[1].nombre));
-    await tester.pumpAndSettle();
     await tester.tap(find.text(DatosDemo.espacios[1].nombre));
     await tester.pumpAndSettle();
 
     expect(find.text(DatosDemo.espacios[1].descripcion), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(router.routeInformationProvider.value.uri.path, '/explorar');
+  });
+
+  testWidgets('back button on a root tab navigates to its fallback route', (
+    WidgetTester tester,
+  ) async {
+    final router = createAppRouter(initialLocation: '/reservar');
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    expect(router.routeInformationProvider.value.uri.path, '/explorar');
   });
 
   testWidgets('lists the remaining spaces from the domain model', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: EspaciosScreen()));
+    final router = createAppRouter(initialLocation: '/explorar');
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
 
     await tester.scrollUntilVisible(
       find.text(DatosDemo.espacios.last.nombre),

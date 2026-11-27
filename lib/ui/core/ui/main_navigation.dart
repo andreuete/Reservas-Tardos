@@ -1,36 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:reservas_tardo/ui/espacios/ui/espacios_screen.dart';
-import 'package:reservas_tardo/ui/reservas/ui/mis_reservas_screen.dart';
-import 'package:reservas_tardo/ui/reservas/ui/nueva_reserva_screen.dart';
+import 'package:go_router/go_router.dart';
 
-class MainNavigation extends StatefulWidget {
-  const MainNavigation({super.key});
+class MainNavigation extends StatelessWidget {
+  final StatefulNavigationShell navigationShell;
 
-  @override
-  State<MainNavigation> createState() => _MainNavigationState();
-}
-
-class _MainNavigationState extends State<MainNavigation> {
-  int _selectedIndex = 0;
-
-  final List<Widget> _pages = [
-    const EspaciosScreen(),
-    NuevaReservaScreen(),
-    const MisReservasScreen(),
-  ];
+  const MainNavigation({super.key, required this.navigationShell});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: _selectedIndex, children: _pages),
+      body: navigationShell,
 
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        onTap: (index) {
-          setState(() {
-            _selectedIndex = index;
-          });
-        },
+        currentIndex: navigationShell.currentIndex,
+        onTap: (index) => navigationShell.goBranch(
+          index,
+          initialLocation: index == navigationShell.currentIndex,
+        ),
         type: BottomNavigationBarType.fixed,
         backgroundColor: Colors.white,
         selectedItemColor: Colors.deepPurple,
