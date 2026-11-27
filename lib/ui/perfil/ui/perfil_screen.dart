@@ -4,6 +4,30 @@ import 'package:reservas_tardo/data/services/datos_demo.dart';
 import 'package:reservas_tardo/ui/components/generic/TextoApp.dart';
 import 'package:reservas_tardo/ui/core/ui/boton_perfil.dart';
 
+class ProfileHeader extends StatelessWidget {
+  final String nombre;
+  final String imagen;
+
+  const ProfileHeader({super.key, required this.nombre, required this.imagen});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Image.asset(imagen, width: 100, height: 100, fit: BoxFit.cover),
+        const SizedBox(width: 15),
+        Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: TextoApp(texto: nombre, tipo: TipoTexto.titulo),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class UserProfile extends StatelessWidget {
   const UserProfile({super.key});
 
@@ -31,18 +55,7 @@ class UserProfile extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Row(
-            children: [
-              Image.asset(
-                usuario.imagen,
-                width: 100,
-                height: 100,
-                fit: BoxFit.cover,
-              ),
-              const SizedBox(width: 15),
-              TextoApp(texto: usuario.nombre, tipo: TipoTexto.titulo),
-            ],
-          ),
+          ProfileHeader(nombre: usuario.nombre, imagen: usuario.imagen),
 
           const SizedBox(height: 6),
 

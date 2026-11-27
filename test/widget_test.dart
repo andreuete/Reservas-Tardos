@@ -2,9 +2,35 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reservas_tardo/data/services/datos_demo.dart';
 import 'package:reservas_tardo/ui/espacios/ui/espacios_screen.dart';
+import 'package:reservas_tardo/ui/perfil/ui/perfil_screen.dart';
 import 'package:reservas_tardo/ui/reservas/ui/mis_reservas_screen.dart';
 
 void main() {
+  testWidgets('fits the profile username on a narrow screen', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 320,
+              child: ProfileHeader(
+                nombre: DatosDemo.usuario.nombre,
+                imagen: DatosDemo.usuario.imagen,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text(DatosDemo.usuario.nombre), findsOneWidget);
+    expect(find.byType(FittedBox), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('shows spaces and their domain details', (
     WidgetTester tester,
   ) async {
