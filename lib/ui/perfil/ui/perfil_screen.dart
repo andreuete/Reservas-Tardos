@@ -7,6 +7,7 @@ import 'package:reservas_tardo/ui/core/ui/app_colors.dart';
 import 'package:reservas_tardo/ui/core/ui/boton_perfil.dart';
 import 'package:reservas_tardo/ui/core/ui/texto_app.dart';
 import 'package:reservas_tardo/ui/perfil/view_models/perfil_view_model.dart';
+import 'package:reservas_tardo/ui/acceso/view_models/sesion_view_model.dart';
 
 class ProfileHeader extends StatelessWidget {
   final String nombre;
@@ -37,8 +38,13 @@ class ProfileHeader extends StatelessWidget {
 
 class UserProfile extends StatefulWidget {
   final AppRepositories repositories;
+  final SesionViewModel? sesionViewModel;
 
-  const UserProfile({super.key, required this.repositories});
+  const UserProfile({
+    super.key,
+    required this.repositories,
+    this.sesionViewModel,
+  });
 
   @override
   State<UserProfile> createState() => _UserProfileState();
@@ -53,6 +59,7 @@ class _UserProfileState extends State<UserProfile> {
     _viewModel = PerfilViewModel(
       usuariosRepository: widget.repositories.usuarios,
       reservasRepository: widget.repositories.reservas,
+      usuario: widget.sesionViewModel?.usuarioActual,
     );
   }
 
@@ -154,7 +161,10 @@ class _UserProfileState extends State<UserProfile> {
                   texto: 'Cerrar sesión',
                   icono: CupertinoIcons.square_arrow_left,
                   color: Colors.white,
-                  onPressed: () => context.go('/login'),
+                  onPressed: () {
+                    widget.sesionViewModel?.cerrarSesion();
+                    context.go('/login');
+                  },
                 ),
               ),
             ],

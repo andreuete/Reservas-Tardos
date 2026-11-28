@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:reservas_tardo/app_router.dart';
 import 'package:reservas_tardo/data/app_repositories.dart';
 import 'package:reservas_tardo/data/services/datos_demo.dart';
+import 'package:reservas_tardo/ui/acceso/ui/login_screen.dart';
 import 'package:reservas_tardo/ui/core/ui/formato_precio.dart';
 import 'package:reservas_tardo/ui/core/ui/texto_app.dart';
 import 'package:reservas_tardo/ui/espacios/ui/espacio_detalle_screen.dart';
@@ -10,6 +11,89 @@ import 'package:reservas_tardo/ui/perfil/ui/perfil_screen.dart';
 import 'package:reservas_tardo/ui/reservas/ui/mis_reservas_screen.dart';
 
 void main() {
+  test(
+    'session starts, exposes the user and closes while clearing pending route',
+    () {
+      final repositories = AppRepositories.demo();
+      final sesion = repositories.sesion;
+      final usuario = repositories.usuarios.obtenerUsuarioDemo();
+
+      sesion.guardarDestinoPendiente('/mis-reservas');
+      sesion.marcarBorradorActivo();
+      sesion.iniciarSesion(usuario);
+
+      expect(sesion.haySesion, isTrue);
+      expect(sesion.consultarSesion()?.id, usuario.id);
+
+      sesion.cerrarSesion();
+
+      expect(sesion.haySesion, isFalse);
+      expect(sesion.usuarioActual, isNull);
+      expect(sesion.destinoPendiente, isNull);
+    },
+  );
+
+  testWidgets('login identifies the demo user by name', (
+    WidgetTester tester,
+  ) async {
+    final repositories = AppRepositories.demo();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Login(
+          usuariosRepository: repositories.usuarios,
+          sesionViewModel: repositories.sesion,
+        ),
+      ),
+    );
+
+    expect(find.text('Nombre de usuario'), findsOneWidget);
+    expect(find.textContaining(DatosDemo.usuario.nombre), findsOneWidget);
+    expect(find.text('Correo electrónico'), findsNothing);
+  });
+
+  testWidgets('private reservation route preserves the destination for login', (
+    WidgetTester tester,
+  ) async {
+    final repositories = AppRepositories.demo();
+    final router = createAppRouter(
+      initialLocation: '/reservar?espacioId=sala-001',
+      repositories: repositories,
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+
+    expect(router.routeInformationProvider.value.uri.path, '/login');
+    expect(
+      repositories.sesion.destinoPendiente,
+      '/reservar?espacioId=sala-001',
+    );
+
+    await tester.scrollUntilVisible(
+      find.text('ENTRAR'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ENTRAR'));
+    await tester.pumpAndSettle();
+
+    expect(router.routeInformationProvider.value.uri.path, '/reservar');
+  });
+
+  test('the demo user is valid and is shared by the repositories', () {
+    final repositories = AppRepositories.demo();
+    final usuario = repositories.usuarios.obtenerUsuarioDemo();
+
+    expect(usuario.id, 'usuario-1');
+    expect(usuario.nombre, DatosDemo.usuario.nombre);
+    expect(usuario.correo, DatosDemo.usuario.correo);
+    expect(usuario.nombre.trim(), isNotEmpty);
+    expect(usuario.correo.trim(), isNotEmpty);
+  });
+
   testWidgets('supports dark and light text with the shared component', (
     WidgetTester tester,
   ) async {
@@ -96,10 +180,12 @@ void main() {
     await tester.scrollUntilVisible(
       find.text(espacios[1].descripcion),
       300,
-      scrollable: find.descendant(
-        of: find.byType(EspacioDetalleScreen),
-        matching: find.byType(Scrollable),
-      ).first,
+      scrollable: find
+          .descendant(
+            of: find.byType(EspacioDetalleScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     expect(find.text(espacios[1].descripcion), findsOneWidget);
 
@@ -114,11 +200,10 @@ void main() {
     final router = createAppRouter(initialLocation: '/reservar');
     addTearDown(router.dispose);
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
-
-    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
 
-    expect(router.routeInformationProvider.value.uri.path, '/explorar');
+    expect(router.routeInformationProvider.value.uri.path, '/login');
+    expect(find.text('Iniciar sesión'), findsOneWidget);
   });
 
   testWidgets('lists the remaining spaces from the domain model', (

@@ -4,11 +4,17 @@ import 'package:reservas_tardo/data/app_repositories.dart';
 import 'package:reservas_tardo/ui/core/ui/app_bar_tardo.dart';
 import 'package:reservas_tardo/ui/core/ui/reserva_tarjeta.dart';
 import 'package:reservas_tardo/ui/reservas/view_models/mis_reservas_view_model.dart';
+import 'package:reservas_tardo/ui/acceso/view_models/sesion_view_model.dart';
 
 class MisReservasScreen extends StatefulWidget {
   final AppRepositories repositories;
+  final SesionViewModel? sesionViewModel;
 
-  const MisReservasScreen({super.key, required this.repositories});
+  const MisReservasScreen({
+    super.key,
+    required this.repositories,
+    this.sesionViewModel,
+  });
 
   @override
   State<MisReservasScreen> createState() => _MisReservasScreenState();
@@ -23,6 +29,7 @@ class _MisReservasScreenState extends State<MisReservasScreen> {
     _viewModel = MisReservasViewModel(
       reservasRepository: widget.repositories.reservas,
       usuariosRepository: widget.repositories.usuarios,
+      usuario: widget.sesionViewModel?.usuarioActual,
     );
   }
 

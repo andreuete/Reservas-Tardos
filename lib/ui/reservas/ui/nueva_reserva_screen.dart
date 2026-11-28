@@ -8,16 +8,19 @@ import 'package:reservas_tardo/ui/core/ui/app_colors.dart';
 import 'package:reservas_tardo/ui/core/ui/formato_precio.dart';
 import 'package:reservas_tardo/ui/core/ui/texto_app.dart';
 import 'package:reservas_tardo/ui/reservas/view_models/nueva_reserva_view_model.dart';
+import 'package:reservas_tardo/ui/acceso/view_models/sesion_view_model.dart';
 
 class NuevaReservaScreen extends StatefulWidget {
   final EspaciosRepository espaciosRepository;
   final UsuariosRepository usuariosRepository;
+  final SesionViewModel? sesionViewModel;
   final String? espacioInicialId;
 
   const NuevaReservaScreen({
     super.key,
     required this.espaciosRepository,
     required this.usuariosRepository,
+    this.sesionViewModel,
     this.espacioInicialId,
   });
 
@@ -33,7 +36,9 @@ class _NuevaReservaScreenState extends State<NuevaReservaScreen> {
     super.initState();
     _viewModel = NuevaReservaViewModel(
       espaciosRepository: widget.espaciosRepository,
-      usuario: widget.usuariosRepository.obtenerUsuarioDemo(),
+      usuario:
+          widget.sesionViewModel?.usuarioActual ??
+          widget.usuariosRepository.obtenerUsuarioDemo(),
       espacioInicialId: widget.espacioInicialId,
     );
   }
@@ -139,8 +144,7 @@ class _NuevaReservaScreenState extends State<NuevaReservaScreen> {
                     style: TextStyle(color: Colors.red),
                   ),
                 ),
-              if (_viewModel.horarioValido &&
-                  !_viewModel.disponibilidadValida)
+              if (_viewModel.horarioValido && !_viewModel.disponibilidadValida)
                 const Padding(
                   padding: EdgeInsets.only(top: 8),
                   child: Text(

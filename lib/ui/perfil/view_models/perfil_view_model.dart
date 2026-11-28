@@ -11,10 +11,11 @@ class PerfilViewModel extends ChangeNotifier {
   PerfilViewModel({
     required UsuariosRepository usuariosRepository,
     required ReservasRepository reservasRepository,
+    Usuario? usuario,
   }) {
-    usuario = usuariosRepository.obtenerUsuarioDemo();
+    this.usuario = usuario ?? usuariosRepository.obtenerUsuarioDemo();
     reservasActivas = reservasRepository
-        .obtenerPorUsuario(usuario.id)
+        .obtenerPorUsuario(this.usuario.id)
         .where((reserva) => reserva.estaActiva)
         .length;
   }

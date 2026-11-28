@@ -33,7 +33,20 @@ void main() {
     );
     await tester.ensureVisible(find.text('Reservar este espacio'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Reservar este espacio'));
+    await tester.tap(
+      find.widgetWithText(FilledButton, 'Reservar este espacio'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(router.routeInformationProvider.value.uri.path, '/login');
+    expect(find.text('Iniciar sesión'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('ENTRAR'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ENTRAR'));
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
@@ -52,9 +65,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Revisa los datos antes de confirmar'), findsOneWidget);
-    await tester.tap(
-      find.widgetWithText(FilledButton, 'Confirmar reserva'),
-    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirmar reserva'));
     await tester.pumpAndSettle();
 
     expect(find.text('¡Reserva confirmada!'), findsOneWidget);

@@ -7,15 +7,18 @@ import 'package:reservas_tardo/ui/core/ui/app_colors.dart';
 import 'package:reservas_tardo/ui/core/ui/formato_precio.dart';
 import 'package:reservas_tardo/ui/core/ui/reserva_tarjeta.dart';
 import 'package:reservas_tardo/ui/reservas/view_models/confirmacion_reserva_view_model.dart';
+import 'package:reservas_tardo/ui/acceso/view_models/sesion_view_model.dart';
 
 class ConfirmacionReservaScreen extends StatefulWidget {
   final Reserva reserva;
   final ReservasRepository reservasRepository;
+  final SesionViewModel? sesionViewModel;
 
   const ConfirmacionReservaScreen({
     super.key,
     required this.reserva,
     required this.reservasRepository,
+    this.sesionViewModel,
   });
 
   @override

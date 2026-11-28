@@ -7,25 +7,40 @@ import 'package:reservas_tardo/ui/core/ui/texto_app.dart';
 import 'package:reservas_tardo/ui/core/ui/boton_grande.dart';
 import 'package:reservas_tardo/ui/core/ui/boton.dart';
 import 'package:reservas_tardo/ui/acceso/view_models/login_view_model.dart';
+import 'package:reservas_tardo/ui/acceso/view_models/sesion_view_model.dart';
 
-class Login extends StatelessWidget {
+class Login extends StatefulWidget {
   final bool mostrarFlecha;
   final UsuariosRepository usuariosRepository;
+  final SesionViewModel? sesionViewModel;
 
   const Login({
     super.key,
     required this.usuariosRepository,
+    this.sesionViewModel,
     this.mostrarFlecha = false,
   });
 
   @override
+  State<Login> createState() => _LoginState();
+}
+
+class _LoginState extends State<Login> {
+  late final LoginViewModel _viewModel;
+
+  @override
+  void initState() {
+    super.initState();
+    _viewModel = LoginViewModel(usuariosRepository: widget.usuariosRepository);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final viewModel = LoginViewModel(usuariosRepository: usuariosRepository);
     return Scaffold(
       backgroundColor: const Color(0xFFF2E8C7),
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        leading: mostrarFlecha
+        leading: widget.mostrarFlecha
             ? BackButton(
                 color: Colors.white,
                 onPressed: () {
@@ -37,7 +52,7 @@ class Login extends StatelessWidget {
                 },
               )
             : null,
-        leadingWidth: mostrarFlecha ? 56 : 0,
+        leadingWidth: widget.mostrarFlecha ? 56 : 0,
         title: const Text("Reservas Tardos · Login"),
         titleTextStyle: TextStyle(
           fontSize: 18,
@@ -63,15 +78,13 @@ class Login extends StatelessWidget {
 
           const TextoApp(texto: "Iniciar sesión", tipo: TipoTexto.titulo),
           const SizedBox(height: 24),
-          Text(
-            'Acceso de demostración para ${viewModel.usuarioDemo.nombre} (${viewModel.usuarioDemo.correo}).',
-          ),
+          Text('Acceso de demostración para ${_viewModel.usuarioDemo.nombre}.'),
           const SizedBox(height: 16),
 
-          // Campo de Correo acortado y a la izquierda
+          // Campo de usuario acortado y a la izquierda
           CampoTexto(
-            texto: "Correo electrónico",
-            tipoTeclado: TextInputType.emailAddress,
+            texto: "Nombre de usuario",
+            tipoTeclado: TextInputType.text,
           ),
 
           const SizedBox(height: 16),
@@ -88,7 +101,10 @@ class Login extends StatelessWidget {
                 texto: "ENTRAR",
                 icono: CupertinoIcons.square_arrow_right,
                 onPressed: () {
-                  context.go('/explorar');
+                  widget.sesionViewModel?.iniciarSesionDemostracion();
+                  final destino = widget.sesionViewModel
+                      ?.consumirDestinoPendiente();
+                  context.go(destino ?? '/explorar');
                 },
               ),
             ],

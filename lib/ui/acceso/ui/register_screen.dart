@@ -5,9 +5,12 @@ import 'package:reservas_tardo/ui/core/ui/texto_app.dart';
 import 'package:reservas_tardo/ui/core/ui/boton_grande.dart';
 import 'package:reservas_tardo/ui/core/ui/boton.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:reservas_tardo/ui/acceso/view_models/sesion_view_model.dart';
 
 class Register extends StatelessWidget {
-  const Register({super.key});
+  final SesionViewModel? sesionViewModel;
+
+  const Register({super.key, this.sesionViewModel});
 
   @override
   Widget build(BuildContext context) {

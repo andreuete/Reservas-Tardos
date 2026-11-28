@@ -1,0 +1,52 @@
+import 'package:flutter/foundation.dart';
+import 'package:reservas_tardo/data/repositories/usuarios_repository.dart';
+import 'package:reservas_tardo/domain/models/usuario.dart';
+
+class SesionViewModel extends ChangeNotifier {
+  final UsuariosRepository usuariosRepository;
+  Usuario? _usuarioActual;
+  String? _destinoPendiente;
+  bool _borradoresActivos = false;
+
+  SesionViewModel({required this.usuariosRepository});
+
+  Usuario? get usuarioActual => _usuarioActual;
+  Usuario? get usuarioSesion => _usuarioActual;
+  bool get haySesion => _usuarioActual != null;
+  String? get destinoPendiente => _destinoPendiente;
+
+  Usuario? consultarSesion() => _usuarioActual;
+
+  void iniciarSesion(Usuario usuario) {
+    if (_usuarioActual?.id == usuario.id) return;
+    _usuarioActual = usuario;
+    notifyListeners();
+  }
+
+  void iniciarSesionDemostracion() {
+    iniciarSesion(usuariosRepository.obtenerUsuarioDemo());
+  }
+
+  void guardarDestinoPendiente(String destino) {
+    _destinoPendiente = destino;
+  }
+
+  String? consumirDestinoPendiente() {
+    final destino = _destinoPendiente;
+    _destinoPendiente = null;
+    return destino;
+  }
+
+  void marcarBorradorActivo() {
+    _borradoresActivos = true;
+  }
+
+  void cerrarSesion() {
+    _usuarioActual = null;
+    _destinoPendiente = null;
+    if (_borradoresActivos) {
+      _borradoresActivos = false;
+    }
+    notifyListeners();
+  }
+}

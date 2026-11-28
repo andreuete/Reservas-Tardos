@@ -37,6 +37,17 @@ confirmadas durante la ejecución se mantienen solo en memoria; no hay base de
 datos, autenticación real ni procesamiento de pagos. Cada espacio dispone de
 una imagen local, por lo que su detalle no inventa imágenes de galería.
 
+### Usuario de demostración
+
+La aplicación incluye un usuario válido para recorrer las funciones que aún
+usan la cuenta demostrativa:
+
+- **Nombre:** Mapi Mientos
+- **Correo:** `mapimientos69@gmail.com`
+
+No es necesario introducir una contraseña real: el acceso actual es una
+demostración de navegación y no valida credenciales.
+
 ## Directrices de diseño
 
 - Texto: `#120B0B`

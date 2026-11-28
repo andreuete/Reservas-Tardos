@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:reservas_tardo/data/app_repositories.dart';
 import 'package:reservas_tardo/domain/models/reserva.dart';
+import 'package:reservas_tardo/ui/acceso/view_models/sesion_view_model.dart';
 import 'package:reservas_tardo/ui/acceso/ui/login_screen.dart';
 import 'package:reservas_tardo/ui/acceso/ui/register_screen.dart';
 import 'package:reservas_tardo/ui/core/ui/main_navigation.dart';
@@ -16,18 +17,48 @@ GoRouter createAppRouter({
   AppRepositories? repositories,
 }) {
   final appRepositories = repositories ?? AppRepositories.demo();
+  final SesionViewModel sesion = appRepositories.sesion;
+  const rutasPublicas = {'/login', '/registro', '/explorar'};
+
+  String? redirigir(String? destino) {
+    if (destino == null) return null;
+    final uri = Uri.parse(destino);
+    final ruta = uri.path;
+    final esRutaPublica =
+        rutasPublicas.contains(ruta) || ruta.startsWith('/espacios/');
+
+    if ((ruta == '/login' || ruta == '/registro') && sesion.haySesion) {
+      final pendiente = sesion.destinoPendiente;
+      if (pendiente != null) return pendiente;
+      return '/explorar';
+    }
+
+    if (esRutaPublica) return null;
+
+    if (!sesion.haySesion) {
+      sesion.guardarDestinoPendiente(destino);
+      return '/login';
+    }
+    return null;
+  }
 
   return GoRouter(
     initialLocation: initialLocation,
+    refreshListenable: sesion,
+    redirect: (context, state) => redirigir(state.uri.toString()),
     routes: [
       GoRoute(
         path: '/login',
         builder: (context, state) => Login(
           usuariosRepository: appRepositories.usuarios,
+          sesionViewModel: sesion,
           mostrarFlecha: state.uri.queryParameters['mostrarFlecha'] == 'true',
         ),
       ),
-      GoRoute(path: '/registro', builder: (context, state) => const Register()),
+      GoRoute(
+        path: '/registro',
+        builder: (context, state) => Register(sesionViewModel: sesion),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             MainNavigation(navigationShell: navigationShell),
@@ -49,6 +80,7 @@ GoRouter createAppRouter({
                 builder: (context, state) => NuevaReservaScreen(
                   espaciosRepository: appRepositories.espacios,
                   usuariosRepository: appRepositories.usuarios,
+                  sesionViewModel: sesion,
                   espacioInicialId: state.uri.queryParameters['espacioId'],
                 ),
               ),
@@ -58,8 +90,10 @@ GoRouter createAppRouter({
             routes: [
               GoRoute(
                 path: '/mis-reservas',
-                builder: (context, state) =>
-                    MisReservasScreen(repositories: appRepositories),
+                builder: (context, state) => MisReservasScreen(
+                  repositories: appRepositories,
+                  sesionViewModel: sesion,
+                ),
               ),
             ],
           ),
@@ -86,11 +120,13 @@ GoRouter createAppRouter({
         builder: (context, state) => ConfirmacionReservaScreen(
           reserva: state.extra as Reserva,
           reservasRepository: appRepositories.reservas,
+          sesionViewModel: sesion,
         ),
       ),
       GoRoute(
         path: '/perfil',
-        builder: (context, state) => UserProfile(repositories: appRepositories),
+        builder: (context, state) =>
+            UserProfile(repositories: appRepositories, sesionViewModel: sesion),
       ),
     ],
   );

@@ -83,10 +83,7 @@ class _EspacioDetalleScreenState extends State<EspacioDetalleScreen> {
                 style: const TextStyle(fontSize: 16),
               ),
               const SizedBox(height: 8),
-              TextoApp(
-                texto: espacio.descripcion,
-                tipo: TipoTexto.cuerpo,
-              ),
+              TextoApp(texto: espacio.descripcion, tipo: TipoTexto.cuerpo),
               const SizedBox(height: 16),
               _seccion(
                 'Actividades admitidas',
@@ -157,10 +154,7 @@ class _EspacioDetalleScreenState extends State<EspacioDetalleScreen> {
                   ],
                 ),
               ),
-              _seccion(
-                'Sitio web',
-                Text(espacio.sitioWeb ?? 'Sin sitio web'),
-              ),
+              _seccion('Sitio web', Text(espacio.sitioWeb ?? 'Sin sitio web')),
               _seccion(
                 'Disponibilidad de los próximos 7 días',
                 Column(
@@ -172,7 +166,7 @@ class _EspacioDetalleScreenState extends State<EspacioDetalleScreen> {
               _opiniones(),
               const SizedBox(height: 20),
               FilledButton.icon(
-                onPressed: () => context.push(
+                onPressed: () => context.go(
                   '/reservar?espacioId=${Uri.encodeComponent(espacio.id)}',
                 ),
                 style: FilledButton.styleFrom(
@@ -313,9 +307,7 @@ class _EspacioDetalleScreenState extends State<EspacioDetalleScreen> {
     return Card(
       child: ListTile(
         title: Text('${opinion.autor} · ${opinion.puntuacion}/5'),
-        subtitle: Text(
-          '${_formatearDia(opinion.fecha)}\n${opinion.texto}',
-        ),
+        subtitle: Text('${_formatearDia(opinion.fecha)}\n${opinion.texto}'),
         isThreeLine: true,
       ),
     );
