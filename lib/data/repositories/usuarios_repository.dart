@@ -38,4 +38,16 @@ class UsuariosRepository {
     }
     return usuario;
   }
+
+  Usuario? obtenerPorNombreYCorreo(String nombre, String correo) {
+    final nombreNormalizado = nombre.trim().toLowerCase();
+    final correoNormalizado = correo.trim().toLowerCase();
+    for (final usuario in _usuarios) {
+      if (usuario.nombre.trim().toLowerCase() == nombreNormalizado &&
+          usuario.correo.trim().toLowerCase() == correoNormalizado) {
+        return usuario;
+      }
+    }
+    return null;
+  }
 }

@@ -8,6 +8,9 @@ class CampoTexto extends StatelessWidget {
   final double alto;
   final TextEditingController? controller;
   final TextInputType tipoTeclado;
+  final String? Function(String?)? validator;
+  final ValueChanged<String>? onChanged;
+  final TextInputAction? textInputAction;
 
   const CampoTexto({
     super.key,
@@ -17,6 +20,9 @@ class CampoTexto extends StatelessWidget {
     this.alto = 60,
     this.controller,
     this.tipoTeclado = TextInputType.text,
+    this.validator,
+    this.onChanged,
+    this.textInputAction,
   });
 
   @override
@@ -35,6 +41,9 @@ class CampoTexto extends StatelessWidget {
             controller: controller,
             obscureText: ocultarTexto,
             keyboardType: tipoTeclado,
+            validator: validator,
+            onChanged: onChanged,
+            textInputAction: textInputAction,
             style: const TextStyle(color: Colors.white),
             cursorWidth: 2,
             cursorColor: Colors.white,

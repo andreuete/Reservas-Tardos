@@ -47,9 +47,9 @@ void main() {
       ),
     );
 
-    expect(find.text('Nombre de usuario'), findsOneWidget);
-    expect(find.textContaining(DatosDemo.usuario.nombre), findsOneWidget);
-    expect(find.text('Correo electrónico'), findsNothing);
+    expect(find.text('Nombre'), findsOneWidget);
+    expect(find.textContaining(DatosDemo.usuario.nombre), findsWidgets);
+    expect(find.text('Correo electrónico'), findsOneWidget);
   });
 
   testWidgets('private reservation route preserves the destination for login', (
@@ -294,5 +294,69 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Reserva no disponible'), findsWidgets);
+  });
+
+  testWidgets(
+    'login rejects incorrect data and preserves pending destination',
+    (WidgetTester tester) async {
+      final repositories = AppRepositories.demo();
+      repositories.sesion.guardarDestinoPendiente('/mis-reservas');
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Login(
+            usuariosRepository: repositories.usuarios,
+            sesionViewModel: repositories.sesion,
+          ),
+        ),
+      );
+
+      final campos = find.byType(TextFormField);
+      await tester.enterText(campos.at(0), 'Otra persona');
+      await tester.enterText(campos.at(1), 'otra@correo.com');
+      await tester.scrollUntilVisible(
+        find.text('ENTRAR'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ENTRAR'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Los datos de acceso no son correctos'), findsOneWidget);
+      expect(repositories.sesion.haySesion, isFalse);
+      expect(repositories.sesion.destinoPendiente, '/mis-reservas');
+      expect(
+        tester.widget<TextFormField>(campos.at(0)).controller?.text,
+        'Otra persona',
+      );
+    },
+  );
+
+  testWidgets('login offers the required auxiliary actions', (
+    WidgetTester tester,
+  ) async {
+    final repositories = AppRepositories.demo();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Login(
+          usuariosRepository: repositories.usuarios,
+          sesionViewModel: repositories.sesion,
+        ),
+      ),
+    );
+
+    await tester.scrollUntilVisible(
+      find.text('Limpiar'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Limpiar'), findsOneWidget);
+    await tester.ensureVisible(find.text('Crear cuenta'));
+    await tester.pumpAndSettle();
+    expect(find.text('Crear cuenta'), findsOneWidget);
+    await tester.ensureVisible(find.text('Explorar espacios'));
+    await tester.pumpAndSettle();
+    expect(find.text('Explorar espacios'), findsOneWidget);
   });
 }

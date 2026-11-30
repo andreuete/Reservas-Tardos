@@ -27,11 +27,28 @@ class Login extends StatefulWidget {
 
 class _LoginState extends State<Login> {
   late final LoginViewModel _viewModel;
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _nombreController;
+  late final TextEditingController _correoController;
+  late String _nombreInicial;
+  late String _correoInicial;
 
   @override
   void initState() {
     super.initState();
     _viewModel = LoginViewModel(usuariosRepository: widget.usuariosRepository);
+    final demo = _viewModel.usuarioDemo;
+    _nombreInicial = demo.nombre;
+    _correoInicial = demo.correo;
+    _nombreController = TextEditingController(text: _nombreInicial);
+    _correoController = TextEditingController(text: _correoInicial);
+  }
+
+  @override
+  void dispose() {
+    _nombreController.dispose();
+    _correoController.dispose();
+    super.dispose();
   }
 
   @override
@@ -80,34 +97,61 @@ class _LoginState extends State<Login> {
           const SizedBox(height: 24),
           Text('Acceso de demostración para ${_viewModel.usuarioDemo.nombre}.'),
           const SizedBox(height: 16),
-
-          // Campo de usuario acortado y a la izquierda
-          CampoTexto(
-            texto: "Nombre de usuario",
-            tipoTeclado: TextInputType.text,
+          Form(
+            key: _formKey,
+            child: Column(
+              children: [
+                CampoTexto(
+                  texto: "Nombre",
+                  controller: _nombreController,
+                  tipoTeclado: TextInputType.name,
+                  validator: _viewModel.validarNombre,
+                  textInputAction: TextInputAction.next,
+                ),
+                const SizedBox(height: 16),
+                CampoTexto(
+                  texto: "Correo electrónico",
+                  controller: _correoController,
+                  tipoTeclado: TextInputType.emailAddress,
+                  validator: _viewModel.validarCorreo,
+                  textInputAction: TextInputAction.done,
+                ),
+              ],
+            ),
           ),
-
-          const SizedBox(height: 16),
-
-          // Campo de Contraseña acortado y a la izquierda
-          CampoTexto(texto: "Contraseña", ocultarTexto: true),
-
-          const SizedBox(height: 16),
-
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              BotonGrande(
-                texto: "ENTRAR",
-                icono: CupertinoIcons.square_arrow_right,
-                onPressed: () {
-                  widget.sesionViewModel?.iniciarSesionDemostracion();
-                  final destino = widget.sesionViewModel
-                      ?.consumirDestinoPendiente();
-                  context.go(destino ?? '/explorar');
-                },
+          if (_viewModel.error.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              _viewModel.error,
+              style: const TextStyle(
+                color: Colors.red,
+                fontWeight: FontWeight.bold,
               ),
-            ],
+            ),
+          ],
+          const SizedBox(height: 16),
+          BotonGrande(
+            texto: "ENTRAR",
+            icono: CupertinoIcons.square_arrow_right,
+            onPressed: _entrar,
+          ),
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Boton(
+              texto: "Limpiar",
+              color: const Color(0xFF5C5F93),
+              onPressed: _limpiar,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Boton(
+              texto: "Explorar espacios",
+              color: const Color(0xFF5D9178),
+              onPressed: () => context.go('/explorar'),
+            ),
           ),
 
           const SizedBox(height: 24),
@@ -136,5 +180,63 @@ class _LoginState extends State<Login> {
         ],
       ),
     );
+  }
+
+  void _entrar() {
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      setState(_viewModel.limpiarError);
+      return;
+    }
+
+    final nombre = _nombreController.text.trim();
+    final correo = _correoController.text.trim();
+    final usuario = _viewModel.buscarUsuario(nombre, correo);
+    if (!_viewModel.intentarAcceso(nombre, correo)) {
+      setState(() {});
+      return;
+    }
+    if (usuario == null) return;
+
+    widget.sesionViewModel?.iniciarSesion(usuario);
+    final destino = widget.sesionViewModel?.consumirDestinoPendiente();
+    context.go(destino ?? '/explorar');
+  }
+
+  bool get _hayCambios =>
+      _nombreController.text != _nombreInicial ||
+      _correoController.text != _correoInicial;
+
+  Future<void> _limpiar() async {
+    _viewModel.limpiarError();
+    if (!_hayCambios) {
+      _nombreController.clear();
+      _correoController.clear();
+      setState(() {});
+      return;
+    }
+
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Limpiar formulario'),
+        content: const Text('Se perderán los datos introducidos en el acceso.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Limpiar'),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted || confirmar != true) return;
+    _nombreController.clear();
+    _correoController.clear();
+    _formKey.currentState?.reset();
+    setState(() {});
   }
 }
