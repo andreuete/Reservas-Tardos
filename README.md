@@ -10,12 +10,37 @@ flutter pub get
 flutter run
 ```
 
+Versión del proyecto: Flutter/Dart configuradas por el SDK instalado
+(SDK Dart `^3.13.4`, aplicación Flutter).
+
 ## Comprobar
 
 ```shell
 dart analyze
 flutter test
 ```
+
+## Abrir rutas directamente
+
+Durante el desarrollo se puede iniciar la aplicación en una ubicación concreta
+con `flutter run -d <dispositivo> --dart-define=...` solo si el dispositivo
+admite parámetros personalizados. Como alternativa, se pueden navegar rutas
+directamente desde el GoRouter o desde la barra de dirección de las versiones
+web:
+
+- Catálogo público: `/explorar`
+- Detalle público: `/espacios/sala-001`
+- Nueva reserva protegida: `/espacios/sala-001/reservar`
+- Revisión protegida: `/espacios/sala-001/reservar/revision`
+- Reserva propia protegida: `/reservas/<id>`
+- Acceso: `/login`
+- Registro: `/registro`
+- Perfil protegido: `/perfil`
+
+Las rutas privadas requieren iniciar sesión. Una ruta privada guardada como
+destino pendiente recuperará su ubicación después del acceso. Los borradores
+se conservan solo en navegación dentro del recorrido actual; al iniciar o
+cerrar una sección nueva no se envía ni confirma una reserva automáticamente.
 
 ## Arquitectura
 

@@ -178,7 +178,7 @@ class _NuevaReservaScreenState extends State<NuevaReservaScreen> {
               FilledButton.icon(
                 onPressed: _viewModel.puedeConfirmar
                     ? () => context.push(
-                        '/confirmacion',
+                        '/espacios/${Uri.encodeComponent(_viewModel.espacioSeleccionado.id)}/reservar/revision',
                         extra: _viewModel.crearReserva(),
                       )
                     : null,

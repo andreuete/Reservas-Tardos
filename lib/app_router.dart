@@ -5,6 +5,7 @@ import 'package:reservas_tardo/ui/acceso/view_models/sesion_view_model.dart';
 import 'package:reservas_tardo/ui/acceso/ui/login_screen.dart';
 import 'package:reservas_tardo/ui/acceso/ui/register_screen.dart';
 import 'package:reservas_tardo/ui/core/ui/main_navigation.dart';
+import 'package:reservas_tardo/ui/core/ui/ruta_no_encontrada_screen.dart';
 import 'package:reservas_tardo/ui/espacios/ui/espacio_detalle_screen.dart';
 import 'package:reservas_tardo/ui/espacios/ui/espacios_screen.dart';
 import 'package:reservas_tardo/ui/perfil/ui/perfil_screen.dart';
@@ -19,13 +20,21 @@ GoRouter createAppRouter({
   final appRepositories = repositories ?? AppRepositories.demo();
   final SesionViewModel sesion = appRepositories.sesion;
   const rutasPublicas = {'/login', '/registro', '/explorar'};
+  final rutaEspacioPublica = RegExp(r'^/espacios/[^/]+$');
 
   String? redirigir(String? destino) {
     if (destino == null) return null;
     final uri = Uri.parse(destino);
     final ruta = uri.path;
     final esRutaPublica =
-        rutasPublicas.contains(ruta) || ruta.startsWith('/espacios/');
+        rutasPublicas.contains(ruta) || rutaEspacioPublica.hasMatch(ruta);
+    final esRutaPrivada =
+        ruta == '/reservar' ||
+        ruta == '/mis-reservas' ||
+        ruta == '/perfil' ||
+        ruta == '/confirmacion' ||
+        ruta.startsWith('/reservas/') ||
+        RegExp(r'^/espacios/[^/]+/reservar(?:/revision)?$').hasMatch(ruta);
 
     if ((ruta == '/login' || ruta == '/registro') && sesion.haySesion) {
       final pendiente = sesion.destinoPendiente;
@@ -34,6 +43,7 @@ GoRouter createAppRouter({
     }
 
     if (esRutaPublica) return null;
+    if (!esRutaPrivada) return null;
 
     if (!sesion.haySesion) {
       sesion.guardarDestinoPendiente(destino);
@@ -46,6 +56,7 @@ GoRouter createAppRouter({
     initialLocation: initialLocation,
     refreshListenable: sesion,
     redirect: (context, state) => redirigir(state.uri.toString()),
+    errorBuilder: (context, state) => const RutaNoEncontradaScreen(),
     routes: [
       GoRoute(
         path: '/login',
@@ -101,17 +112,66 @@ GoRouter createAppRouter({
       ),
       GoRoute(
         path: '/espacios/:id',
-        redirect: (context, state) {
-          final id = state.pathParameters['id'];
-          return id != null && appRepositories.espacios.obtenerPorId(id) != null
-              ? null
-              : '/explorar';
+        builder: (context, state) {
+          final id = state.pathParameters['id']!;
+          if (appRepositories.espacios.obtenerPorId(id) == null) {
+            return const EspacioNoEncontradoScreen();
+          }
+          return EspacioDetalleScreen(
+            espacioId: id,
+            espaciosRepository: appRepositories.espacios,
+            usuariosRepository: appRepositories.usuarios,
+          );
         },
-        builder: (context, state) => EspacioDetalleScreen(
-          espacioId: state.pathParameters['id']!,
+      ),
+      GoRoute(
+        path: '/espacios/:id/reservar',
+        builder: (context, state) => NuevaReservaScreen(
           espaciosRepository: appRepositories.espacios,
           usuariosRepository: appRepositories.usuarios,
+          sesionViewModel: sesion,
+          espacioInicialId: state.pathParameters['id'],
         ),
+      ),
+      GoRoute(
+        path: '/espacios/:id/reservar/revision',
+        builder: (context, state) {
+          final id = state.pathParameters['id']!;
+          if (appRepositories.espacios.obtenerPorId(id) == null) {
+            return const EspacioNoEncontradoScreen();
+          }
+          if (state.extra is! Reserva) {
+            return const ReservaNoDisponibleScreen();
+          }
+          final reserva = state.extra as Reserva;
+          if (reserva.espacio.id != id ||
+              reserva.usuario.id != sesion.usuarioActual?.id) {
+            return const ReservaNoDisponibleScreen();
+          }
+          return ConfirmacionReservaScreen(
+            reserva: reserva,
+            reservasRepository: appRepositories.reservas,
+            sesionViewModel: sesion,
+          );
+        },
+      ),
+      GoRoute(
+        path: '/reservas/:id',
+        builder: (context, state) {
+          final reservaId = state.pathParameters['id']!;
+          final reserva = appRepositories.reservas.obtenerPorId(reservaId);
+          final usuario = sesion.usuarioActual;
+          if (reserva == null ||
+              usuario == null ||
+              reserva.usuario.id != usuario.id) {
+            return const ReservaNoDisponibleScreen();
+          }
+          return ConfirmacionReservaScreen(
+            reserva: reserva,
+            reservasRepository: appRepositories.reservas,
+            sesionViewModel: sesion,
+          );
+        },
       ),
       GoRoute(
         path: '/confirmacion',

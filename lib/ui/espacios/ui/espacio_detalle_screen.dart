@@ -167,7 +167,7 @@ class _EspacioDetalleScreenState extends State<EspacioDetalleScreen> {
               const SizedBox(height: 20),
               FilledButton.icon(
                 onPressed: () => context.go(
-                  '/reservar?espacioId=${Uri.encodeComponent(espacio.id)}',
+                  '/espacios/${Uri.encodeComponent(espacio.id)}/reservar',
                 ),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.verde,

@@ -235,4 +235,64 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('shows the canonical reservation route directly', (
+    WidgetTester tester,
+  ) async {
+    final repositories = AppRepositories.demo();
+    final router = createAppRouter(
+      initialLocation: '/espacios/sala-001/reservar',
+      repositories: repositories,
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+
+    expect(router.routeInformationProvider.value.uri.path, '/login');
+    expect(repositories.sesion.destinoPendiente, '/espacios/sala-001/reservar');
+  });
+
+  testWidgets('shows missing space and unknown route screens', (
+    WidgetTester tester,
+  ) async {
+    final repositories = AppRepositories.demo();
+
+    final missingSpaceRouter = createAppRouter(
+      initialLocation: '/espacios/no-existe',
+      repositories: repositories,
+    );
+    addTearDown(missingSpaceRouter.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(routerConfig: missingSpaceRouter),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Espacio no encontrado'), findsWidgets);
+
+    final unknownRouter = createAppRouter(
+      initialLocation: '/ruta/desconocida',
+      repositories: AppRepositories.demo(),
+    );
+    addTearDown(unknownRouter.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: unknownRouter));
+    await tester.pumpAndSettle();
+    expect(find.text('Página no encontrada'), findsOneWidget);
+  });
+
+  testWidgets('shows unavailable reservation for wrong or missing id', (
+    WidgetTester tester,
+  ) async {
+    final repositories = AppRepositories.demo();
+    repositories.sesion.iniciarSesionDemostracion();
+    final router = createAppRouter(
+      initialLocation: '/reservas/reserva-inexistente',
+      repositories: repositories,
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Reserva no disponible'), findsWidgets);
+  });
 }

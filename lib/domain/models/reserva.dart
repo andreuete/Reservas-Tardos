@@ -44,10 +44,10 @@ class Reserva {
   int get precioTotalCentimos =>
       subtotalEspacioCentimos + subtotalServiciosCentimos;
 
-  Reserva copyWith({EstadoReserva? estado}) => Reserva(
+  Reserva copyWith({EstadoReserva? estado, Usuario? usuario}) => Reserva(
     id: id,
     espacio: espacio,
-    usuario: usuario,
+    usuario: usuario ?? this.usuario,
     actividad: actividad,
     inicio: inicio,
     fin: fin,

@@ -35,6 +35,7 @@ class _ConfirmacionReservaScreenState extends State<ConfirmacionReservaScreen> {
     _viewModel = ConfirmacionReservaViewModel(
       reserva: widget.reserva,
       reservasRepository: widget.reservasRepository,
+      sesionViewModel: widget.sesionViewModel,
     );
   }
 
@@ -110,6 +111,10 @@ class _ConfirmacionReservaScreenState extends State<ConfirmacionReservaScreen> {
 
   void _confirmar() {
     _viewModel.confirmar();
+    if (_viewModel.confirmada) {
+      context.go('/reservas/${Uri.encodeComponent(widget.reserva.id)}');
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('La reserva se ha confirmado.')),
     );
