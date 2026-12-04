@@ -64,11 +64,15 @@ GoRouter createAppRouter({
           usuariosRepository: appRepositories.usuarios,
           sesionViewModel: sesion,
           mostrarFlecha: state.uri.queryParameters['mostrarFlecha'] == 'true',
+          nombreInicial: state.uri.queryParameters['nombre'],
+          correoRegistro: state.uri.queryParameters['correo'],
+          cuentaCreada: state.uri.queryParameters['registro'] == 'ok',
         ),
       ),
       GoRoute(
         path: '/registro',
-        builder: (context, state) => Register(sesionViewModel: sesion),
+        builder: (context, state) =>
+            Register(usuariosRepository: appRepositories.usuarios),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>

@@ -1,16 +1,50 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:reservas_tardo/data/repositories/usuarios_repository.dart';
 import 'package:reservas_tardo/ui/acceso/ui/campo_texto.dart';
 import 'package:reservas_tardo/ui/core/ui/texto_app.dart';
 import 'package:reservas_tardo/ui/core/ui/boton_grande.dart';
-import 'package:reservas_tardo/ui/core/ui/boton.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:reservas_tardo/ui/acceso/view_models/sesion_view_model.dart';
+import 'package:reservas_tardo/ui/acceso/view_models/registro_view_model.dart';
 
-class Register extends StatelessWidget {
-  final SesionViewModel? sesionViewModel;
+class Register extends StatefulWidget {
+  final UsuariosRepository usuariosRepository;
 
-  const Register({super.key, this.sesionViewModel});
+  const Register({super.key, required this.usuariosRepository});
+
+  @override
+  State<Register> createState() => _RegisterState();
+}
+
+class _RegisterState extends State<Register> {
+  final _formKey = GlobalKey<FormState>();
+  late final RegistroViewModel _viewModel;
+  late final TextEditingController _nombreController;
+  late final TextEditingController _correoController;
+  late final TextEditingController _contrasenaController;
+  late final TextEditingController _confirmacionController;
+  bool _enviando = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _viewModel = RegistroViewModel(
+      usuariosRepository: widget.usuariosRepository,
+    );
+    _nombreController = TextEditingController();
+    _correoController = TextEditingController();
+    _contrasenaController = TextEditingController();
+    _confirmacionController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _nombreController.dispose();
+    _correoController.dispose();
+    _contrasenaController.dispose();
+    _confirmacionController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,109 +69,135 @@ class Register extends StatelessWidget {
             }
           },
         ),
-        // elevation: 0,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           const TextoApp(texto: "Crea tu cuenta", tipo: TipoTexto.titulo),
           const SizedBox(height: 24),
-
-          // Campo de Correo acortado y a la izquierda
-          CampoTexto(texto: "Nombre de usuario"),
-
-          const SizedBox(height: 16),
-
-          // Campo de Contraseña acortado y a la izquierda
-          CampoTexto(
-            texto: "Correo electrónico",
-            tipoTeclado: TextInputType.emailAddress,
+          Form(
+            key: _formKey,
+            child: Column(
+              children: [
+                CampoTexto(
+                  texto: 'Nombre de usuario',
+                  controller: _nombreController,
+                  tipoTeclado: TextInputType.name,
+                  validator: _viewModel.validarNombre,
+                  textInputAction: TextInputAction.next,
+                ),
+                const SizedBox(height: 16),
+                CampoTexto(
+                  texto: 'Correo electrónico',
+                  controller: _correoController,
+                  tipoTeclado: TextInputType.emailAddress,
+                  validator: _viewModel.validarCorreo,
+                  textInputAction: TextInputAction.next,
+                ),
+                const SizedBox(height: 16),
+                CampoTexto(
+                  texto: 'Contraseña',
+                  controller: _contrasenaController,
+                  ocultarTexto: true,
+                  validator: _viewModel.validarContrasena,
+                  textInputAction: TextInputAction.next,
+                ),
+                const SizedBox(height: 16),
+                CampoTexto(
+                  texto: 'Confirmar contraseña',
+                  controller: _confirmacionController,
+                  ocultarTexto: true,
+                  validator: (valor) => _viewModel.validarConfirmacion(
+                    valor,
+                    _contrasenaController.text,
+                  ),
+                  textInputAction: TextInputAction.done,
+                ),
+                const SizedBox(height: 12),
+                FormField<bool>(
+                  initialValue: false,
+                  validator: (aceptadas) => aceptadas == true
+                      ? null
+                      : 'Debes aceptar las condiciones.',
+                  builder: (field) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        value: field.value ?? false,
+                        onChanged: field.didChange,
+                        title: const Text('Acepto las condiciones'),
+                      ),
+                      if (field.errorText != null)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 12),
+                          child: Text(
+                            field.errorText!,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-
           const SizedBox(height: 16),
-
-          CampoTexto(texto: "Contraseña", ocultarTexto: true),
-
-          const SizedBox(height: 16),
-
-          CampoTexto(texto: "Confirmar contraseña", ocultarTexto: true),
-
-          const SizedBox(height: 16),
-
           Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               BotonGrande(
                 texto: "REGISTRAR",
                 icono: CupertinoIcons.person_crop_circle_fill,
-                onPressed: () {
-                  final router = GoRouter.of(context);
-                  showDialog(
-                    context: context,
-                    builder: (dialogContext) => AlertDialog(
-                      backgroundColor: Colors.white,
-                      title: const Column(
-                        children: [
-                          Icon(
-                            Icons.check_circle,
-                            color: Color(0xFF5D9178),
-                            size: 60,
-                          ),
-                          SizedBox(height: 12),
-                          Text(
-                            "Registro simulado",
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                      content: const Text(
-                        "Esta versión de demostración no guarda los datos de la cuenta.",
-                        textAlign: TextAlign.center,
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () {
-                            Navigator.pop(dialogContext);
-                            router.go('/login');
-                          },
-                          child: const Text(
-                            "Aceptar",
-                            style: TextStyle(color: Color(0xFF5C5F9E)),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
+                onPressed: _enviando ? null : _registrar,
               ),
             ],
           ),
-
           const SizedBox(height: 24),
-
           Text(
             "¿Ya tienes una cuenta?",
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
-
           const SizedBox(height: 16),
-
           Align(
             alignment: Alignment.topLeft,
             child: SizedBox(
               width: 170.0,
               height: 33.0,
-              child: Boton(
-                texto: "Iniciar sesión",
-                color: Color(0xFFA753AD),
-                onPressed: () {
-                  context.push('/login?mostrarFlecha=true');
-                },
+              child: OutlinedButton(
+                onPressed: () => context.push('/login?mostrarFlecha=true'),
+                child: const Text('Iniciar sesión'),
               ),
             ),
           ),
         ],
       ),
     );
+  }
+
+  void _registrar() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    setState(() => _enviando = true);
+    final usuario = _viewModel.registrar(
+      nombre: _nombreController.text,
+      correo: _correoController.text,
+      contrasena: _contrasenaController.text,
+    );
+    if (usuario == null) {
+      setState(() => _enviando = false);
+      return;
+    }
+
+    final query = Uri(
+      queryParameters: {
+        'nombre': usuario.nombre,
+        'correo': usuario.correo,
+        'registro': 'ok',
+      },
+    ).query;
+    context.go('/login?$query');
   }
 }

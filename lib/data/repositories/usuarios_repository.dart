@@ -5,25 +5,56 @@ class UsuariosRepository {
   final List<Usuario> _usuarios;
 
   UsuariosRepository({required DatosSimuladosService service})
-    : _usuarios = List.unmodifiable(
-        service.leerUsuarios().map(
-          (dto) => Usuario(
-            id: dto.id,
-            nombre: dto.nombre,
-            correo: dto.correo,
-            contrasena: dto.contrasena,
-            imagenAsset: dto.imagenAsset,
-            eventosOrganizados: dto.eventosOrganizados,
-          ),
-        ),
-      ) {
+    : _usuarios = service
+          .leerUsuarios()
+          .map(
+            (dto) => Usuario(
+              id: dto.id,
+              nombre: dto.nombre,
+              correo: dto.correo,
+              contrasena: dto.contrasena,
+              imagenAsset: dto.imagenAsset,
+              eventosOrganizados: dto.eventosOrganizados,
+            ),
+          )
+          .toList() {
     final ids = _usuarios.map((usuario) => usuario.id).toSet();
     if (ids.length != _usuarios.length) {
       throw StateError('Hay identificadores de usuario duplicados.');
     }
   }
 
-  List<Usuario> obtenerTodos() => _usuarios;
+  List<Usuario> obtenerTodos() => List.unmodifiable(_usuarios);
+
+  Usuario? registrarUsuario({
+    required String nombre,
+    required String correo,
+    required String contrasena,
+  }) {
+    final correoNormalizado = correo.trim().toLowerCase();
+    if (_usuarios.any(
+      (usuario) => usuario.correo.trim().toLowerCase() == correoNormalizado,
+    )) {
+      return null;
+    }
+
+    var siguienteId = _usuarios.length + 1;
+    while (_usuarios.any((usuario) => usuario.id == 'usuario-$siguienteId')) {
+      siguienteId++;
+    }
+
+    final usuarioDemo = obtenerUsuarioDemo();
+    final usuario = Usuario(
+      id: 'usuario-$siguienteId',
+      nombre: nombre.trim(),
+      correo: correo.trim(),
+      contrasena: contrasena,
+      imagenAsset: usuarioDemo.imagenAsset,
+      eventosOrganizados: 0,
+    );
+    _usuarios.add(usuario);
+    return usuario;
+  }
 
   Usuario? obtenerPorId(String id) {
     for (final usuario in _usuarios) {

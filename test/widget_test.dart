@@ -106,6 +106,115 @@ void main() {
     expect(usuario.correo.trim(), isNotEmpty);
   });
 
+  test('registration trims values and rejects duplicate emails', () {
+    final repositories = AppRepositories.demo();
+    final usuario = repositories.usuarios.registrarUsuario(
+      nombre: '  Nueva cuenta  ',
+      correo: '  nuevo@ejemplo.com  ',
+      contrasena: 'clave',
+    );
+
+    expect(usuario?.nombre, 'Nueva cuenta');
+    expect(usuario?.correo, 'nuevo@ejemplo.com');
+    expect(
+      repositories.usuarios.registrarUsuario(
+        nombre: 'Otra cuenta',
+        correo: 'NUEVO@EJEMPLO.COM',
+        contrasena: 'otra-clave',
+      ),
+      isNull,
+    );
+    expect(repositories.usuarios.obtenerTodos(), hasLength(2));
+  });
+
+  testWidgets(
+    'registration returns to login and preserves pending destination',
+    (WidgetTester tester) async {
+      final repositories = AppRepositories.demo();
+      repositories.sesion.guardarDestinoPendiente('/mis-reservas');
+      final router = createAppRouter(
+        initialLocation: '/registro',
+        repositories: repositories,
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+
+      final camposRegistro = find.byType(TextFormField);
+      await tester.scrollUntilVisible(
+        find.text('REGISTRAR'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('REGISTRAR'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('El nombre de usuario no puede estar vacío.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('El correo electrónico no puede estar vacío.'),
+        findsOneWidget,
+      );
+      expect(find.text('Debes aceptar las condiciones.'), findsOneWidget);
+
+      await tester.enterText(camposRegistro.at(0), '  Nueva cuenta  ');
+      await tester.enterText(camposRegistro.at(1), 'no-es-correo');
+      await tester.enterText(camposRegistro.at(2), 'clave-nueva');
+      await tester.enterText(camposRegistro.at(3), 'clave-nueva');
+      await tester.ensureVisible(find.byType(CheckboxListTile));
+      await tester.tap(find.byType(CheckboxListTile));
+      await tester.tap(find.text('REGISTRAR'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Introduce un correo electrónico válido.'),
+        findsOneWidget,
+      );
+
+      await tester.enterText(camposRegistro.at(1), DatosDemo.usuario.correo);
+      await tester.tap(find.text('REGISTRAR'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Este correo ya está registrado'), findsOneWidget);
+      expect(repositories.usuarios.obtenerTodos(), hasLength(1));
+
+      await tester.enterText(camposRegistro.at(1), '  nuevo@ejemplo.com  ');
+      await tester.tap(find.text('REGISTRAR'));
+      await tester.pumpAndSettle();
+
+      expect(router.routeInformationProvider.value.uri.path, '/login');
+      expect(
+        find.text('Cuenta creada. Ya puedes iniciar sesión'),
+        findsOneWidget,
+      );
+      expect(find.text('Correo registrado: nuevo@ejemplo.com'), findsOneWidget);
+      expect(repositories.sesion.haySesion, isFalse);
+      expect(repositories.sesion.destinoPendiente, '/mis-reservas');
+
+      final camposLogin = find.byType(TextFormField);
+      expect(
+        tester.widget<TextFormField>(camposLogin.at(0)).controller?.text,
+        'Nueva cuenta',
+      );
+      expect(
+        tester.widget<TextFormField>(camposLogin.at(1)).controller?.text,
+        isEmpty,
+      );
+      await tester.enterText(camposLogin.at(1), 'clave-nueva');
+      await tester.scrollUntilVisible(
+        find.text('ENTRAR'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('ENTRAR'));
+      await tester.pumpAndSettle();
+
+      expect(router.routeInformationProvider.value.uri.path, '/mis-reservas');
+      expect(repositories.sesion.usuarioActual?.nombre, 'Nueva cuenta');
+      expect(repositories.sesion.destinoPendiente, isNull);
+    },
+  );
+
   testWidgets('supports dark and light text with the shared component', (
     WidgetTester tester,
   ) async {

@@ -11,6 +11,9 @@ import 'package:reservas_tardo/ui/acceso/view_models/sesion_view_model.dart';
 
 class Login extends StatefulWidget {
   final bool mostrarFlecha;
+  final String? nombreInicial;
+  final String? correoRegistro;
+  final bool cuentaCreada;
   final UsuariosRepository usuariosRepository;
   final SesionViewModel? sesionViewModel;
 
@@ -19,6 +22,9 @@ class Login extends StatefulWidget {
     required this.usuariosRepository,
     this.sesionViewModel,
     this.mostrarFlecha = false,
+    this.nombreInicial,
+    this.correoRegistro,
+    this.cuentaCreada = false,
   });
 
   @override
@@ -38,8 +44,8 @@ class _LoginState extends State<Login> {
     super.initState();
     _viewModel = LoginViewModel(usuariosRepository: widget.usuariosRepository);
     final demo = _viewModel.usuarioDemo;
-    _nombreInicial = demo.nombre;
-    _contrasenaInicial = demo.contrasena;
+    _nombreInicial = widget.nombreInicial ?? demo.nombre;
+    _contrasenaInicial = widget.cuentaCreada ? '' : demo.contrasena;
     _nombreController = TextEditingController(text: _nombreInicial);
     _contrasenaController = TextEditingController(text: _contrasenaInicial);
   }
@@ -95,6 +101,15 @@ class _LoginState extends State<Login> {
 
           const TextoApp(texto: "Iniciar sesión", tipo: TipoTexto.titulo),
           const SizedBox(height: 24),
+          if (widget.cuentaCreada) ...[
+            const Text(
+              'Cuenta creada. Ya puedes iniciar sesión',
+              style: TextStyle(color: Color(0xFF28734D)),
+            ),
+            if (widget.correoRegistro != null)
+              Text('Correo registrado: ${widget.correoRegistro}'),
+            const SizedBox(height: 8),
+          ],
           Text('Acceso de demostración para ${_viewModel.usuarioDemo.nombre}.'),
           const SizedBox(height: 16),
           Form(
