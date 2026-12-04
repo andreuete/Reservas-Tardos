@@ -13,6 +13,7 @@ abstract final class DatosDemo {
     id: 'usuario-1',
     nombre: 'Mapi Mientos',
     correo: 'mapimientos69@gmail.com',
+    contrasena: 'demo1234',
     imagenAsset: 'assets/images/pimiento-sorpresa.jpeg',
     eventosOrganizados: 3,
   );
@@ -25,8 +26,7 @@ abstract final class DatosDemo {
         indice: 0,
         id: 'sala-001',
         nombre: 'Sala Ágora',
-        descripcion:
-            'Espacio insonorizado con mesa ovalada, pizarra de cristal y pantalla para videollamadas.',
+        descripcion: 'Espacio insonorizado con mesa ovalada, pizarra de cristal y pantalla para videollamadas.',
         ubicacion: 'Interior · Planta baja',
         horario: 'Lunes a viernes, 08:00–22:00',
         condicionesUso: 'Dejar la sala ordenada al finalizar.',
@@ -58,8 +58,7 @@ abstract final class DatosDemo {
         indice: 1,
         id: 'sala-002',
         nombre: 'Auditorio Lumière',
-        descripcion:
-            'Sala escalonada con escenario, megafonía profesional y doble proyector.',
+        descripcion: 'Sala escalonada con escenario, megafonía profesional y doble proyector.',
         ubicacion: 'Interior · Planta 1',
         horario: 'Todos los días, 08:00–23:00',
         condicionesUso: 'El montaje técnico debe acordarse con el contacto.',
@@ -67,7 +66,11 @@ abstract final class DatosDemo {
         imagen: 'sala-02.jpeg',
         sitioWeb: 'https://reservastardos.example/auditorio',
         actividades: const ['Conferencia', 'Presentación', 'Formación'],
-        equipamiento: const ['Doble proyector', 'Megafonía', 'Cabina de sonido'],
+        equipamiento: const [
+          'Doble proyector',
+          'Megafonía',
+          'Cabina de sonido',
+        ],
         precioHoraCentimos: 12000,
         contacto: _contacto('contacto-2', 'Bruno Vidal'),
         extras: const [
@@ -91,8 +94,7 @@ abstract final class DatosDemo {
         indice: 2,
         id: 'sala-003',
         nombre: 'Terraza Mirador',
-        descripcion:
-            'Terraza parcialmente cubierta con mobiliario modular y barra de catering.',
+        descripcion: 'Terraza parcialmente cubierta con mobiliario modular y barra de catering.',
         ubicacion: 'Exterior · Azotea',
         horario: 'Todos los días, 10:00–22:00',
         condicionesUso: 'Respetar el horario de descanso del edificio.',
@@ -190,8 +192,7 @@ abstract final class DatosDemo {
         indice: 5,
         id: 'sala-006',
         nombre: 'Pabellón Jardín',
-        descripcion:
-            'Estructura acristalada junto al jardín, adecuada para talleres y dinámicas.',
+        descripcion: 'Estructura acristalada junto al jardín, adecuada para talleres y dinámicas.',
         ubicacion: 'Exterior · Patio central',
         horario: 'Todos los días, 09:00–21:00',
         condicionesUso: 'El mobiliario debe devolverse a su posición inicial.',
@@ -256,11 +257,11 @@ abstract final class DatosDemo {
         indice: 7,
         id: 'sala-008',
         nombre: 'Sala Junta Directiva',
-        descripcion:
-            'Sala de alta dirección con pantalla táctil interactiva y mesa imperial.',
+        descripcion: 'Sala de alta dirección con pantalla táctil interactiva y mesa imperial.',
         ubicacion: 'Interior · Planta 3',
         horario: 'Lunes a viernes, 08:00–21:00',
-        condicionesUso: 'El servicio de café incluido no es un extra contratable.',
+        condicionesUso:
+            'El servicio de café incluido no es un extra contratable.',
         aforo: 10,
         imagen: 'sala-08.jpeg',
         sitioWeb: null,
@@ -291,9 +292,9 @@ abstract final class DatosDemo {
     final hoy = _inicioDelDia(fechaBase ?? DateTime.now());
     final inicioPrimera = hoy.add(const Duration(days: 2, hours: 10));
     final inicioSegunda = hoy.add(const Duration(days: 3, hours: 15));
-    final inicioTercera = hoy.subtract(const Duration(days: 5)).add(
-      const Duration(hours: 11),
-    );
+    final inicioTercera = hoy
+        .subtract(const Duration(days: 5))
+        .add(const Duration(hours: 11));
 
     return [
       ReservaDto(

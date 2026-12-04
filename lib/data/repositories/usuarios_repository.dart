@@ -11,6 +11,7 @@ class UsuariosRepository {
             id: dto.id,
             nombre: dto.nombre,
             correo: dto.correo,
+            contrasena: dto.contrasena,
             imagenAsset: dto.imagenAsset,
             eventosOrganizados: dto.eventosOrganizados,
           ),
@@ -37,6 +38,17 @@ class UsuariosRepository {
       throw StateError('No existe el usuario de demostración.');
     }
     return usuario;
+  }
+
+  Usuario? obtenerPorNombreYContrasena(String nombre, String contrasena) {
+    final nombreNormalizado = nombre.trim().toLowerCase();
+    for (final usuario in _usuarios) {
+      if (usuario.nombre.trim().toLowerCase() == nombreNormalizado &&
+          usuario.contrasena == contrasena) {
+        return usuario;
+      }
+    }
+    return null;
   }
 
   Usuario? obtenerPorNombreYCorreo(String nombre, String correo) {

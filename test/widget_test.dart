@@ -47,9 +47,16 @@ void main() {
       ),
     );
 
-    expect(find.text('Nombre'), findsOneWidget);
+    expect(find.text('Nombre de usuario'), findsOneWidget);
     expect(find.textContaining(DatosDemo.usuario.nombre), findsWidgets);
-    expect(find.text('Correo electrónico'), findsOneWidget);
+    expect(find.text('Contraseña'), findsOneWidget);
+    expect(
+      tester
+          .widgetList<EditableText>(find.byType(EditableText))
+          .last
+          .obscureText,
+      isTrue,
+    );
   });
 
   testWidgets('private reservation route preserves the destination for login', (
@@ -71,6 +78,10 @@ void main() {
       '/reservar?espacioId=sala-001',
     );
 
+    await tester.enterText(
+      find.byType(TextFormField).at(1),
+      DatosDemo.usuario.contrasena,
+    );
     await tester.scrollUntilVisible(
       find.text('ENTRAR'),
       300,
@@ -90,6 +101,7 @@ void main() {
     expect(usuario.id, 'usuario-1');
     expect(usuario.nombre, DatosDemo.usuario.nombre);
     expect(usuario.correo, DatosDemo.usuario.correo);
+    expect(usuario.contrasena, DatosDemo.usuario.contrasena);
     expect(usuario.nombre.trim(), isNotEmpty);
     expect(usuario.correo.trim(), isNotEmpty);
   });
@@ -311,8 +323,8 @@ void main() {
       );
 
       final campos = find.byType(TextFormField);
-      await tester.enterText(campos.at(0), 'Otra persona');
-      await tester.enterText(campos.at(1), 'otra@correo.com');
+      await tester.enterText(campos.at(0), DatosDemo.usuario.nombre);
+      await tester.enterText(campos.at(1), 'incorrecta');
       await tester.scrollUntilVisible(
         find.text('ENTRAR'),
         300,
@@ -327,7 +339,7 @@ void main() {
       expect(repositories.sesion.destinoPendiente, '/mis-reservas');
       expect(
         tester.widget<TextFormField>(campos.at(0)).controller?.text,
-        'Otra persona',
+        DatosDemo.usuario.nombre,
       );
     },
   );

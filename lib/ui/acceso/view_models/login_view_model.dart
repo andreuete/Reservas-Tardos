@@ -11,29 +11,29 @@ class LoginViewModel extends ChangeNotifier {
   Usuario get usuarioDemo => usuariosRepository.obtenerUsuarioDemo();
   String get error => _error;
 
-  String? validarNombre(String? valor) {
+  String? validarNombreUsuario(String? valor) {
     if (valor == null || valor.trim().isEmpty) {
-      return 'El nombre no puede estar vacío.';
+      return 'El nombre de usuario no puede estar vacío.';
     }
     return null;
   }
 
-  String? validarCorreo(String? valor) {
-    final correo = valor?.trim() ?? '';
-    if (correo.isEmpty) return 'El correo no puede estar vacío.';
-    final formato = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
-    if (!formato.hasMatch(correo)) {
-      return 'Introduce un correo con formato válido.';
+  String? validarContrasena(String? valor) {
+    if (valor == null || valor.isEmpty) {
+      return 'La contraseña no puede estar vacía.';
     }
     return null;
   }
 
-  Usuario? buscarUsuario(String nombre, String correo) {
-    return usuariosRepository.obtenerPorNombreYCorreo(nombre, correo);
+  Usuario? buscarUsuario(String nombreUsuario, String contrasena) {
+    return usuariosRepository.obtenerPorNombreYContrasena(
+      nombreUsuario,
+      contrasena,
+    );
   }
 
-  bool intentarAcceso(String nombre, String correo) {
-    final usuario = buscarUsuario(nombre, correo);
+  bool intentarAcceso(String nombreUsuario, String contrasena) {
+    final usuario = buscarUsuario(nombreUsuario, contrasena);
     if (usuario == null) {
       _error = 'Los datos de acceso no son correctos';
       notifyListeners();

@@ -29,9 +29,9 @@ class _LoginState extends State<Login> {
   late final LoginViewModel _viewModel;
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nombreController;
-  late final TextEditingController _correoController;
+  late final TextEditingController _contrasenaController;
   late String _nombreInicial;
-  late String _correoInicial;
+  late String _contrasenaInicial;
 
   @override
   void initState() {
@@ -39,15 +39,15 @@ class _LoginState extends State<Login> {
     _viewModel = LoginViewModel(usuariosRepository: widget.usuariosRepository);
     final demo = _viewModel.usuarioDemo;
     _nombreInicial = demo.nombre;
-    _correoInicial = demo.correo;
+    _contrasenaInicial = demo.contrasena;
     _nombreController = TextEditingController(text: _nombreInicial);
-    _correoController = TextEditingController(text: _correoInicial);
+    _contrasenaController = TextEditingController(text: _contrasenaInicial);
   }
 
   @override
   void dispose() {
     _nombreController.dispose();
-    _correoController.dispose();
+    _contrasenaController.dispose();
     super.dispose();
   }
 
@@ -102,18 +102,18 @@ class _LoginState extends State<Login> {
             child: Column(
               children: [
                 CampoTexto(
-                  texto: "Nombre",
+                  texto: "Nombre de usuario",
                   controller: _nombreController,
                   tipoTeclado: TextInputType.name,
-                  validator: _viewModel.validarNombre,
+                  validator: _viewModel.validarNombreUsuario,
                   textInputAction: TextInputAction.next,
                 ),
                 const SizedBox(height: 16),
                 CampoTexto(
-                  texto: "Correo electrónico",
-                  controller: _correoController,
-                  tipoTeclado: TextInputType.emailAddress,
-                  validator: _viewModel.validarCorreo,
+                  texto: "Contraseña",
+                  controller: _contrasenaController,
+                  ocultarTexto: true,
+                  validator: _viewModel.validarContrasena,
                   textInputAction: TextInputAction.done,
                 ),
               ],
@@ -188,10 +188,10 @@ class _LoginState extends State<Login> {
       return;
     }
 
-    final nombre = _nombreController.text.trim();
-    final correo = _correoController.text.trim();
-    final usuario = _viewModel.buscarUsuario(nombre, correo);
-    if (!_viewModel.intentarAcceso(nombre, correo)) {
+    final nombreUsuario = _nombreController.text.trim();
+    final contrasena = _contrasenaController.text;
+    final usuario = _viewModel.buscarUsuario(nombreUsuario, contrasena);
+    if (!_viewModel.intentarAcceso(nombreUsuario, contrasena)) {
       setState(() {});
       return;
     }
@@ -204,13 +204,13 @@ class _LoginState extends State<Login> {
 
   bool get _hayCambios =>
       _nombreController.text != _nombreInicial ||
-      _correoController.text != _correoInicial;
+      _contrasenaController.text != _contrasenaInicial;
 
   Future<void> _limpiar() async {
     _viewModel.limpiarError();
     if (!_hayCambios) {
       _nombreController.clear();
-      _correoController.clear();
+      _contrasenaController.clear();
       setState(() {});
       return;
     }
@@ -235,7 +235,7 @@ class _LoginState extends State<Login> {
 
     if (!mounted || confirmar != true) return;
     _nombreController.clear();
-    _correoController.clear();
+    _contrasenaController.clear();
     _formKey.currentState?.reset();
     setState(() {});
   }
