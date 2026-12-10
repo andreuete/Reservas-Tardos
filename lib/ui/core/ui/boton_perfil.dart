@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:reservas_tardo/ui/core/ui/app_colors.dart';
 
 class ButtonProfile extends StatelessWidget {
   final String texto;
@@ -19,30 +20,32 @@ class ButtonProfile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FilledButton(
+    return OutlinedButton(
       onPressed: onPressed,
-      style: FilledButton.styleFrom(
-        backgroundColor: color,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+      style: OutlinedButton.styleFrom(
+        backgroundColor: color ?? AppColors.superficie,
+        foregroundColor: AppColors.texto,
+        side: const BorderSide(color: AppColors.borde),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       ),
       child: Row(
         children: [
-          Icon(icono, size: tamanoIcono, color: Colors.black),
+          Icon(icono, size: tamanoIcono, color: AppColors.verdeOscuro),
           const SizedBox(width: 12),
           Text(
             texto,
             style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Colors.black,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: AppColors.texto,
             ),
           ),
           const Spacer(),
           const Icon(
             CupertinoIcons.chevron_right,
             size: 24,
-            color: Colors.black,
+            color: AppColors.textoSecundario,
           ),
         ],
       ),

@@ -17,19 +17,26 @@ class MainNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: navigationShell,
-
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: navigationShell.currentIndex,
-        onTap: (index) => _cambiarSeccion(context, index),
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: AppColors.fondo,
-        selectedItemColor: AppColors.morado,
-        unselectedItemColor: AppColors.texto,
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Explorar'),
-          BottomNavigationBarItem(icon: Icon(Icons.add), label: 'Reservar'),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.calendar_today),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: navigationShell.currentIndex,
+        onDestinationSelected: (index) => _cambiarSeccion(context, index),
+        backgroundColor: AppColors.superficie,
+        indicatorColor: AppColors.superficieSuave,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.explore_outlined),
+            selectedIcon: Icon(Icons.explore),
+            label: 'Explorar',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.add_circle_outline),
+            selectedIcon: Icon(Icons.add_circle),
+            label: 'Reservar',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.calendar_month_outlined),
+            selectedIcon: Icon(Icons.calendar_month),
             label: 'Mis reservas',
           ),
         ],

@@ -18,20 +18,20 @@ class TextoApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final estilo = switch (tipo) {
-      TipoTexto.titulo => const TextStyle(
-        fontSize: 48,
-        fontWeight: FontWeight.bold,
-      ).copyWith(color: claro ? Colors.white : AppColors.texto),
-      TipoTexto.subtitulo => const TextStyle(
-        fontSize: 24,
-        fontWeight: FontWeight.w600,
-      ).copyWith(color: claro ? Colors.white : null),
+      TipoTexto.titulo => Theme.of(context).textTheme.headlineLarge?.copyWith(
+        color: claro ? Colors.white : AppColors.texto,
+      ),
+      TipoTexto.subtitulo =>
+        Theme.of(context).textTheme.headlineSmall
+            ?.copyWith(color: claro ? Colors.white : AppColors.texto),
       TipoTexto.cuerpo => TextStyle(
         fontSize: 16,
-        color: claro ? Colors.white : null,
+        height: 1.5,
+        color: claro ? Colors.white : AppColors.texto,
       ),
       TipoTexto.descripcion => const TextStyle(fontSize: 13).copyWith(
-        color: claro ? const Color(0xFFD3D1D1) : const Color(0xFF221E1E),
+        height: 1.5,
+        color: claro ? const Color(0xFFE2E9E2) : AppColors.textoSecundario,
       ),
     };
 

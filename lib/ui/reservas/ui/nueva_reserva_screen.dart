@@ -86,159 +86,240 @@ class _NuevaReservaScreenState extends State<NuevaReservaScreen> {
               onPerfil: () =>
                   _abandonarNavegacion(() => context.push('/perfil')),
             ),
-            body: Form(
-              key: _formKey,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  const TextoApp(
-                    texto: 'Espacio seleccionado',
-                    tipo: TipoTexto.subtitulo,
-                  ),
-                  const SizedBox(height: 8),
-                  _selectorEspacio(espacio),
-                  const SizedBox(height: 20),
-                  const TextoApp(texto: 'Actividad', tipo: TipoTexto.subtitulo),
-                  DropdownButtonFormField<String>(
-                    key: ValueKey(_viewModel.actividadSeleccionada),
-                    initialValue: _viewModel.actividadSeleccionada,
-                    decoration: const InputDecoration(
-                      labelText: 'Actividad admitida',
-                      border: OutlineInputBorder(),
-                    ),
-                    items: _viewModel.actividades
-                        .map(
-                          (actividad) => DropdownMenuItem(
-                            value: actividad,
-                            child: Text(actividad),
+            body: LayoutBuilder(
+              builder: (context, constraints) => Center(
+                child: SizedBox(
+                  width: constraints.maxWidth > 1000
+                      ? 820
+                      : constraints.maxWidth,
+                  height: constraints.maxHeight,
+                  child: Form(
+                    key: _formKey,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+                      children: [
+                        Text(
+                          'Personaliza tu reserva',
+                          style: Theme.of(context).textTheme.headlineMedium,
+                        ),
+                        const SizedBox(height: 5),
+                        const Text(
+                          'Elige los detalles de tu próximo evento.',
+                          style: TextStyle(color: AppColors.textoSecundario),
+                        ),
+                        const SizedBox(height: 18),
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(18),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _tituloSeccion(
+                                  'Espacio seleccionado',
+                                  Icons.place_outlined,
+                                ),
+                                const SizedBox(height: 12),
+                                _selectorEspacio(espacio),
+                              ],
+                            ),
                           ),
-                        )
-                        .toList(),
-                    onChanged: (actividad) {
-                      if (actividad != null) {
-                        _viewModel.seleccionarActividad(actividad);
-                      }
-                    },
-                    validator: (actividad) =>
-                        actividad == null ||
-                            !_viewModel.actividades.contains(actividad)
-                        ? 'Selecciona una actividad admitida.'
-                        : null,
-                  ),
-                  const SizedBox(height: 16),
-                  DropdownButtonFormField<int>(
-                    key: ValueKey(_viewModel.asistentes),
-                    initialValue: _viewModel.asistentes,
-                    decoration: const InputDecoration(
-                      labelText: 'Número de asistentes',
-                      border: OutlineInputBorder(),
-                    ),
-                    items: List.generate(
-                      espacio.aforo,
-                      (index) => DropdownMenuItem(
-                        value: index + 1,
-                        child: Text('${index + 1}'),
-                      ),
-                    ),
-                    onChanged: (asistentes) {
-                      if (asistentes != null) {
-                        _viewModel.seleccionarAsistentes(asistentes);
-                      }
-                    },
-                    validator: (asistentes) =>
-                        asistentes == null ||
-                            asistentes < 1 ||
-                            asistentes > espacio.aforo
-                        ? 'Selecciona un número de asistentes válido.'
-                        : null,
-                  ),
-                  const SizedBox(height: 24),
-                  const TextoApp(
-                    texto: 'Fecha y hora',
-                    tipo: TipoTexto.subtitulo,
-                  ),
-                  const SizedBox(height: 8),
-                  _selectorFechaHora(
-                    etiqueta: 'Inicio',
-                    fecha: _viewModel.inicio,
-                    controladorFecha: _fechaInicioController,
-                    controladorHora: _horaInicioController,
-                    seleccionarDia: () => _seleccionarDia(esInicio: true),
-                    seleccionarHora: () => _seleccionarHora(esInicio: true),
-                  ),
-                  const SizedBox(height: 12),
-                  _selectorFechaHora(
-                    etiqueta: 'Fin',
-                    fecha: _viewModel.fin,
-                    controladorFecha: _fechaFinController,
-                    controladorHora: _horaFinController,
-                    seleccionarDia: () => _seleccionarDia(esInicio: false),
-                    seleccionarHora: () => _seleccionarHora(esInicio: false),
-                  ),
-                  if (_viewModel.mensajeHorario.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(
-                        _viewModel.mensajeHorario,
-                        style: const TextStyle(color: Colors.red),
-                      ),
-                    ),
-                  const SizedBox(height: 24),
-                  const TextoApp(
-                    texto: 'Servicios adicionales',
-                    tipo: TipoTexto.subtitulo,
-                  ),
-                  if (espacio.serviciosDisponibles.isEmpty)
-                    const Text('Este espacio no ofrece extras.')
-                  else
-                    ...espacio.serviciosDisponibles.map(
-                      (servicio) => CheckboxListTile(
-                        contentPadding: EdgeInsets.zero,
-                        value: _viewModel.extrasSeleccionados.contains(
-                          servicio.id,
                         ),
-                        title: Text(servicio.nombre),
-                        subtitle: Text(
-                          '${servicio.descripcion}\n${formatearPrecio(servicio.precioCentimos, espacio.moneda)} por reserva',
+                        const SizedBox(height: 12),
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(18),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _tituloSeccion(
+                                  'Tu evento',
+                                  Icons.celebration_outlined,
+                                ),
+                                const SizedBox(height: 14),
+                                DropdownButtonFormField<String>(
+                                  key: ValueKey(
+                                    _viewModel.actividadSeleccionada,
+                                  ),
+                                  initialValue:
+                                      _viewModel.actividadSeleccionada,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Actividad admitida',
+                                    border: OutlineInputBorder(),
+                                  ),
+                                  items: _viewModel.actividades
+                                      .map(
+                                        (actividad) => DropdownMenuItem(
+                                          value: actividad,
+                                          child: Text(actividad),
+                                        ),
+                                      )
+                                      .toList(),
+                                  onChanged: (actividad) {
+                                    if (actividad != null) {
+                                      _viewModel.seleccionarActividad(
+                                        actividad,
+                                      );
+                                    }
+                                  },
+                                  validator: (actividad) =>
+                                      actividad == null ||
+                                          !_viewModel.actividades.contains(
+                                            actividad,
+                                          )
+                                      ? 'Selecciona una actividad admitida.'
+                                      : null,
+                                ),
+                                const SizedBox(height: 14),
+                                DropdownButtonFormField<int>(
+                                  key: ValueKey(_viewModel.asistentes),
+                                  initialValue: _viewModel.asistentes,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Número de asistentes',
+                                    border: OutlineInputBorder(),
+                                  ),
+                                  items: List.generate(
+                                    espacio.aforo,
+                                    (index) => DropdownMenuItem(
+                                      value: index + 1,
+                                      child: Text('${index + 1}'),
+                                    ),
+                                  ),
+                                  onChanged: (asistentes) {
+                                    if (asistentes != null) {
+                                      _viewModel.seleccionarAsistentes(
+                                        asistentes,
+                                      );
+                                    }
+                                  },
+                                  validator: (asistentes) =>
+                                      asistentes == null ||
+                                          asistentes < 1 ||
+                                          asistentes > espacio.aforo
+                                      ? 'Selecciona un número de asistentes válido.'
+                                      : null,
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                        controlAffinity: ListTileControlAffinity.leading,
-                        onChanged: (_) => _viewModel.alternarExtra(servicio.id),
-                      ),
+                        const SizedBox(height: 12),
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(18),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _tituloSeccion(
+                                  'Fecha y hora',
+                                  Icons.event_outlined,
+                                ),
+                                const SizedBox(height: 14),
+                                _selectorFechaHora(
+                                  etiqueta: 'Inicio',
+                                  fecha: _viewModel.inicio,
+                                  controladorFecha: _fechaInicioController,
+                                  controladorHora: _horaInicioController,
+                                  seleccionarDia: () =>
+                                      _seleccionarDia(esInicio: true),
+                                  seleccionarHora: () =>
+                                      _seleccionarHora(esInicio: true),
+                                ),
+                                const SizedBox(height: 14),
+                                _selectorFechaHora(
+                                  etiqueta: 'Fin',
+                                  fecha: _viewModel.fin,
+                                  controladorFecha: _fechaFinController,
+                                  controladorHora: _horaFinController,
+                                  seleccionarDia: () =>
+                                      _seleccionarDia(esInicio: false),
+                                  seleccionarHora: () =>
+                                      _seleccionarHora(esInicio: false),
+                                ),
+                                if (_viewModel.mensajeHorario.isNotEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 8),
+                                    child: Text(
+                                      _viewModel.mensajeHorario,
+                                      style: const TextStyle(color: Colors.red),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(18),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _tituloSeccion(
+                                  'Servicios adicionales',
+                                  Icons.add_circle_outline,
+                                ),
+                                const SizedBox(height: 8),
+                                if (espacio.serviciosDisponibles.isEmpty)
+                                  const Text('Este espacio no ofrece extras.')
+                                else
+                                  ...espacio.serviciosDisponibles.map(
+                                    (servicio) => CheckboxListTile(
+                                      contentPadding: EdgeInsets.zero,
+                                      value: _viewModel.extrasSeleccionados
+                                          .contains(servicio.id),
+                                      title: Text(servicio.nombre),
+                                      subtitle: Text(
+                                        '${servicio.descripcion}\n${formatearPrecio(servicio.precioCentimos, espacio.moneda)} por reserva',
+                                      ),
+                                      controlAffinity:
+                                          ListTileControlAffinity.leading,
+                                      onChanged: (_) =>
+                                          _viewModel.alternarExtra(servicio.id),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        _resumenPrecio(),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: _limpiar,
+                                icon: const Icon(
+                                  Icons.cleaning_services_outlined,
+                                ),
+                                label: const Text('Limpiar'),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: _volverAlDetalle,
+                                icon: const Icon(Icons.arrow_back),
+                                label: const Text('Volver'),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        FilledButton.icon(
+                          onPressed: _continuar,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.verde,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                          ),
+                          icon: const Icon(Icons.check_circle_outline),
+                          label: const Text('Continuar'),
+                        ),
+                      ],
                     ),
-                  const SizedBox(height: 20),
-                  _resumenPrecio(),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _limpiar,
-                          icon: const Icon(Icons.cleaning_services_outlined),
-                          label: const Text('Limpiar'),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _volverAlDetalle,
-                          icon: const Icon(Icons.arrow_back),
-                          label: const Text('Volver'),
-                        ),
-                      ),
-                    ],
                   ),
-                  const SizedBox(height: 10),
-                  FilledButton.icon(
-                    onPressed: _continuar,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.verde,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                    icon: const Icon(Icons.check_circle_outline),
-                    label: const Text('Continuar'),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -269,6 +350,16 @@ class _NuevaReservaScreenState extends State<NuevaReservaScreen> {
           _viewModel.seleccionarEspacio(seleccionado.id);
         }
       },
+    );
+  }
+
+  Widget _tituloSeccion(String titulo, IconData icono) {
+    return Row(
+      children: [
+        Icon(icono, color: AppColors.verde, size: 21),
+        const SizedBox(width: 9),
+        Text(titulo, style: Theme.of(context).textTheme.titleLarge),
+      ],
     );
   }
 

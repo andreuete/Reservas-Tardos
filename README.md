@@ -74,10 +74,10 @@ El acceso usa el nombre de usuario y la contraseña registrados.
 
 ## Directrices de diseño
 
-- Texto: `#120B0B`
-- Fondo: `#F2E8C7`
-- Realce 1: `#A753AD`
-- Realce 2: `#5C5F93`
-- Realce 3: `#5D9178`
-
-![Paleta de colores](https://i.postimg.cc/BZ2884NV/palette-120b0b-f2e8c7-a753ad-5c5f9e-5d9178.png)
+- Fondo cálido: `#F6F4EE`; superficies: `#FFFFFF`.
+- Texto principal: `#202720`; texto secundario: `#69736A`.
+- Verde principal: `#294936`; acento: `#D49A54`.
+- Titulares editoriales con Playfair Display y texto de interfaz con la fuente
+  nativa de la plataforma.
+- La interfaz adapta el ancho del contenido para móvil y escritorio y conserva
+  controles accesibles con etiquetas semánticas.

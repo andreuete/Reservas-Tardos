@@ -6,6 +6,7 @@ import 'package:reservas_tardo/ui/core/ui/texto_app.dart';
 import 'package:reservas_tardo/ui/core/ui/boton_grande.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:reservas_tardo/ui/acceso/view_models/registro_view_model.dart';
+import 'package:reservas_tardo/ui/core/ui/app_colors.dart';
 
 class Register extends StatefulWidget {
   final UsuariosRepository usuariosRepository;
@@ -56,127 +57,159 @@ class _RegisterState extends State<Register> {
         await _abandonarFormulario();
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFF2E8C7),
         appBar: AppBar(
-          title: const Text("Reservas Tardos · Registrar"),
-          titleTextStyle: TextStyle(
-            fontSize: 18,
-            color: Colors.white,
-            fontFamily: "PlayfairDisplay",
-            fontStyle: FontStyle.italic,
-          ),
-          backgroundColor: Color.fromARGB(255, 18, 11, 11),
-          leading: BackButton(color: Colors.white, onPressed: _volverAtras),
+          title: const Text('Reservas Tardos'),
+          toolbarHeight: 68,
+          leading: BackButton(onPressed: _volverAtras),
         ),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            const TextoApp(texto: "Crea tu cuenta", tipo: TipoTexto.titulo),
-            const SizedBox(height: 24),
-            Form(
-              key: _formKey,
-              child: Column(
+        body: LayoutBuilder(
+          builder: (context, constraints) => Center(
+            child: SizedBox(
+              width: constraints.maxWidth < 560 ? constraints.maxWidth : 560,
+              height: constraints.maxHeight,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 32, 20, 40),
                 children: [
-                  CampoTexto(
-                    texto: 'Nombre de usuario',
-                    controller: _nombreController,
-                    tipoTeclado: TextInputType.name,
-                    validator: _viewModel.validarNombreDisponible,
-                    textInputAction: TextInputAction.next,
+                  const Icon(
+                    Icons.meeting_room_outlined,
+                    size: 38,
+                    color: AppColors.verde,
                   ),
-                  const SizedBox(height: 16),
-                  CampoTexto(
-                    texto: 'Correo electrónico',
-                    controller: _correoController,
-                    tipoTeclado: TextInputType.emailAddress,
-                    validator: _viewModel.validarCorreo,
-                    textInputAction: TextInputAction.next,
+                  const SizedBox(height: 18),
+                  const TextoApp(
+                    texto: 'Empieza a planear.',
+                    tipo: TipoTexto.titulo,
                   ),
-                  const SizedBox(height: 16),
-                  CampoTexto(
-                    texto: 'Contraseña',
-                    controller: _contrasenaController,
-                    ocultarTexto: true,
-                    validator: _viewModel.validarContrasena,
-                    textInputAction: TextInputAction.next,
+                  const SizedBox(height: 6),
+                  const TextoApp(
+                    texto: 'Crea tu cuenta para guardar tus reservas y descubrir espacios únicos.',
+                    tipo: TipoTexto.descripcion,
                   ),
-                  const SizedBox(height: 16),
-                  CampoTexto(
-                    texto: 'Confirmar contraseña',
-                    controller: _confirmacionController,
-                    ocultarTexto: true,
-                    validator: (valor) => _viewModel.validarConfirmacion(
-                      valor,
-                      _contrasenaController.text,
-                    ),
-                    textInputAction: TextInputAction.done,
-                  ),
-                  const SizedBox(height: 12),
-                  FormField<bool>(
-                    initialValue: false,
-                    validator: (aceptadas) => aceptadas == true
-                        ? null
-                        : 'Debes aceptar las condiciones.',
-                    builder: (field) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CheckboxListTile(
-                          contentPadding: EdgeInsets.zero,
-                          controlAffinity: ListTileControlAffinity.leading,
-                          value: field.value ?? false,
-                          onChanged: (value) {
-                            setState(
-                              () => _condicionesAceptadas = value ?? false,
-                            );
-                            field.didChange(value);
-                          },
-                          title: const Text('Acepto las condiciones'),
-                        ),
-                        if (field.errorText != null)
-                          Padding(
-                            padding: const EdgeInsets.only(left: 12),
-                            child: Text(
-                              field.errorText!,
-                              style: TextStyle(
-                                color: Theme.of(context).colorScheme.error,
+                  const SizedBox(height: 24),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Form(
+                        key: _formKey,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            CampoTexto(
+                              texto: 'Nombre de usuario',
+                              controller: _nombreController,
+                              tipoTeclado: TextInputType.name,
+                              icono: Icons.person_outline,
+                              validator: _viewModel.validarNombreDisponible,
+                              textInputAction: TextInputAction.next,
+                            ),
+                            const SizedBox(height: 14),
+                            CampoTexto(
+                              texto: 'Correo electrónico',
+                              controller: _correoController,
+                              tipoTeclado: TextInputType.emailAddress,
+                              icono: Icons.mail_outline,
+                              validator: _viewModel.validarCorreo,
+                              textInputAction: TextInputAction.next,
+                            ),
+                            const SizedBox(height: 14),
+                            CampoTexto(
+                              texto: 'Contraseña',
+                              controller: _contrasenaController,
+                              ocultarTexto: true,
+                              icono: Icons.lock_outline,
+                              validator: _viewModel.validarContrasena,
+                              textInputAction: TextInputAction.next,
+                            ),
+                            const SizedBox(height: 14),
+                            CampoTexto(
+                              texto: 'Confirmar contraseña',
+                              controller: _confirmacionController,
+                              ocultarTexto: true,
+                              icono: Icons.lock_reset_outlined,
+                              validator: (valor) =>
+                                  _viewModel.validarConfirmacion(
+                                    valor,
+                                    _contrasenaController.text,
+                                  ),
+                              textInputAction: TextInputAction.done,
+                            ),
+                            const SizedBox(height: 12),
+                            FormField<bool>(
+                              initialValue: false,
+                              validator: (aceptadas) => aceptadas == true
+                                  ? null
+                                  : 'Debes aceptar las condiciones.',
+                              builder: (field) => Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  CheckboxListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    controlAffinity:
+                                        ListTileControlAffinity.leading,
+                                    value: field.value ?? false,
+                                    onChanged: (value) {
+                                      setState(
+                                        () => _condicionesAceptadas =
+                                            value ?? false,
+                                      );
+                                      field.didChange(value);
+                                    },
+                                    title: const Text('Acepto las condiciones'),
+                                  ),
+                                  if (field.errorText != null)
+                                    Padding(
+                                      padding: const EdgeInsets.only(left: 12),
+                                      child: Text(
+                                        field.errorText!,
+                                        style: TextStyle(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .error,
+                                        ),
+                                      ),
+                                    ),
+                                ],
                               ),
                             ),
-                          ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Center(
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        const Text('¿Ya tienes una cuenta? '),
+                        TextButton(
+                          onPressed: _abrirAcceso,
+                          child: const Text('Iniciar sesión'),
+                        ),
                       ],
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                BotonGrande(
-                  texto: "REGISTRAR",
+          ),
+        ),
+        bottomNavigationBar: SafeArea(
+          minimum: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+          child: Align(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: SizedBox(
+                width: double.infinity,
+                child: BotonGrande(
+                  texto: 'REGISTRAR',
                   icono: CupertinoIcons.person_crop_circle_fill,
                   onPressed: _enviando ? null : _registrar,
                 ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            Text(
-              "¿Ya tienes una cuenta?",
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            Align(
-              alignment: Alignment.topLeft,
-              child: SizedBox(
-                width: 170.0,
-                height: 33.0,
-                child: OutlinedButton(
-                  onPressed: _abrirAcceso,
-                  child: const Text('Iniciar sesión'),
-                ),
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

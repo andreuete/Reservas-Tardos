@@ -52,7 +52,11 @@ void main() {
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Cerrar sesión'));
+    await tester.scrollUntilVisible(
+      find.text('Cerrar sesión'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cerrar sesión'), warnIfMissed: false);
     await tester.pumpAndSettle();
@@ -194,11 +198,8 @@ void main() {
       await tester.pumpAndSettle();
 
       final camposRegistro = find.byType(TextFormField);
-      await tester.scrollUntilVisible(
-        find.text('REGISTRAR'),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
+      await tester.ensureVisible(find.text('REGISTRAR'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('REGISTRAR'));
       await tester.pumpAndSettle();
       expect(
@@ -217,7 +218,12 @@ void main() {
       await tester.enterText(camposRegistro.at(1), 'nuevo@ejemplo.com');
       await tester.enterText(camposRegistro.at(2), 'clave-nueva');
       await tester.enterText(camposRegistro.at(3), 'clave-distinta');
-      await tester.ensureVisible(find.byType(CheckboxListTile));
+      await tester.scrollUntilVisible(
+        find.byType(CheckboxListTile),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byType(CheckboxListTile));
       await tester.tap(find.text('REGISTRAR'));
       await tester.pumpAndSettle();
@@ -226,6 +232,8 @@ void main() {
       await tester.enterText(camposRegistro.at(0), DatosDemo.usuario.nombre);
       await tester.enterText(camposRegistro.at(1), DatosDemo.usuario.correo);
       await tester.enterText(camposRegistro.at(3), 'clave-nueva');
+      tester.testTextInput.hide();
+      await tester.pumpAndSettle();
       await tester.tap(find.text('REGISTRAR'));
       await tester.pumpAndSettle();
 
@@ -260,11 +268,13 @@ void main() {
         'clave-nueva',
       );
       await tester.enterText(camposLogin.at(1), 'clave-nueva');
+      tester.testTextInput.hide();
       await tester.scrollUntilVisible(
         find.text('ENTRAR'),
         300,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(find.text('ENTRAR'));
       await tester.tap(find.text('ENTRAR'));
       await tester.pumpAndSettle();
 
@@ -295,7 +305,7 @@ void main() {
 
     expect(
       tester.widget<Text>(find.text('Dark title')).style?.color,
-      const Color(0xFF120B0B),
+      const Color(0xFF202720),
     );
     expect(
       tester.widget<Text>(find.text('Light title')).style?.color,
@@ -303,8 +313,35 @@ void main() {
     );
     expect(
       tester.widget<Text>(find.text('Light description')).style?.color,
-      const Color(0xFFD3D1D1),
+      const Color(0xFFE2E9E2),
     );
+  });
+
+  testWidgets('catalog and detail fit a narrow mobile viewport', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final repositories = AppRepositories.demo();
+    final espacio = repositories.espacios.obtenerTodos().first;
+    final router = createAppRouter(
+      initialLocation: '/explorar',
+      repositories: repositories,
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text(espacio.nombre), 250);
+    expect(tester.takeException(), isNull);
+
+    router.go('/espacios/${espacio.id}');
+    await tester.pumpAndSettle();
+    expect(find.text('Reservar este espacio'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('fits the profile username on a narrow screen', (
@@ -344,6 +381,7 @@ void main() {
     addTearDown(router.dispose);
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
 
+    await tester.scrollUntilVisible(find.text(espacios[0].nombre), 300);
     expect(find.text(espacios[0].nombre), findsOneWidget);
 
     await tester.scrollUntilVisible(find.text(espacios[1].nombre), 500);
@@ -408,10 +446,9 @@ void main() {
     );
 
     final reserva = repositories.reservas.obtenerTodas().first;
+    expect(find.text('Total:'), findsWidgets);
     expect(
-      find.text(
-        'Total: ${formatearPrecio(reserva.precioTotalCentimos, reserva.moneda)}',
-      ),
+      find.text(formatearPrecio(reserva.precioTotalCentimos, reserva.moneda)),
       findsOneWidget,
     );
   });
@@ -532,10 +569,18 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Limpiar'), findsOneWidget);
-    await tester.ensureVisible(find.text('Crear cuenta'));
+    await tester.scrollUntilVisible(
+      find.text('Crear cuenta'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     expect(find.text('Crear cuenta'), findsOneWidget);
-    await tester.ensureVisible(find.text('Explorar espacios'));
+    await tester.scrollUntilVisible(
+      find.text('Explorar espacios'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     expect(find.text('Explorar espacios'), findsOneWidget);
   });

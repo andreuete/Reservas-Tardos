@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:reservas_tardo/ui/core/ui/app_colors.dart';
 
 class CampoTexto extends StatelessWidget {
   final String texto;
@@ -11,6 +10,7 @@ class CampoTexto extends StatelessWidget {
   final String? Function(String?)? validator;
   final ValueChanged<String>? onChanged;
   final TextInputAction? textInputAction;
+  final IconData? icono;
 
   const CampoTexto({
     super.key,
@@ -23,36 +23,26 @@ class CampoTexto extends StatelessWidget {
     this.validator,
     this.onChanged,
     this.textInputAction,
+    this.icono,
   });
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: ancho,
-      child: Container(
-        height: alto,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          color: AppColors.azul,
-        ),
-        child: Center(
-          child: TextFormField(
-            controller: controller,
-            obscureText: ocultarTexto,
-            keyboardType: tipoTeclado,
-            validator: validator,
-            onChanged: onChanged,
-            textInputAction: textInputAction,
-            style: const TextStyle(color: Colors.white),
-            cursorWidth: 2,
-            cursorColor: Colors.white,
-            decoration: InputDecoration(
-              labelText: texto,
-              labelStyle: const TextStyle(color: Colors.white),
-              floatingLabelStyle: const TextStyle(color: Colors.white),
-              border: InputBorder.none,
-            ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: alto),
+        child: TextFormField(
+          controller: controller,
+          obscureText: ocultarTexto,
+          keyboardType: tipoTeclado,
+          validator: validator,
+          onChanged: onChanged,
+          textInputAction: textInputAction,
+          cursorWidth: 2,
+          decoration: InputDecoration(
+            labelText: texto,
+            prefixIcon: icono == null ? null : Icon(icono),
           ),
         ),
       ),

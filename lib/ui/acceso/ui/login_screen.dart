@@ -5,7 +5,7 @@ import 'package:reservas_tardo/data/repositories/usuarios_repository.dart';
 import 'package:reservas_tardo/ui/acceso/ui/campo_texto.dart';
 import 'package:reservas_tardo/ui/core/ui/texto_app.dart';
 import 'package:reservas_tardo/ui/core/ui/boton_grande.dart';
-import 'package:reservas_tardo/ui/core/ui/boton.dart';
+import 'package:reservas_tardo/ui/core/ui/app_colors.dart';
 import 'package:reservas_tardo/ui/acceso/view_models/login_view_model.dart';
 import 'package:reservas_tardo/ui/acceso/view_models/sesion_view_model.dart';
 
@@ -70,133 +70,240 @@ class _LoginState extends State<Login> {
         await _abandonarFormulario();
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFF2E8C7),
         appBar: AppBar(
           automaticallyImplyLeading: false,
           leading: widget.mostrarFlecha
-              ? BackButton(color: Colors.white, onPressed: _volverAtras)
+              ? BackButton(onPressed: _volverAtras)
               : null,
           leadingWidth: widget.mostrarFlecha ? 56 : 0,
-          title: const Text("Reservas Tardos · Login"),
-          titleTextStyle: TextStyle(
-            fontSize: 18,
-            color: Colors.white,
-            fontFamily: "PlayfairDisplay",
-            fontStyle: FontStyle.italic,
-          ),
-          backgroundColor: Color.fromARGB(255, 18, 11, 11),
+          title: const Text('Reservas Tardos'),
+          toolbarHeight: 68,
+          backgroundColor: AppColors.fondo,
         ),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Center(
-              child: Image.asset(
-                'assets/images/ejemplo_sala.png',
-                width: double.infinity,
-                height: 300,
-                fit: BoxFit.cover,
-              ),
-            ),
-
-            const SizedBox(height: 6),
-
-            const TextoApp(texto: "Iniciar sesión", tipo: TipoTexto.titulo),
-            const SizedBox(height: 24),
-            if (widget.cuentaCreada) ...[
-              const Text(
-                'Cuenta creada. Ya puedes iniciar sesión',
-                style: TextStyle(color: Color(0xFF28734D)),
-              ),
-              if (widget.correoRegistro != null)
-                Text('Correo registrado: ${widget.correoRegistro}'),
-              if (widget.contrasenaRegistro != null)
-                const Text('Contraseña registrada'),
-              const SizedBox(height: 8),
-            ],
-            Text(
-              'Acceso de demostración para ${_viewModel.usuarioDemo.nombre}.',
-            ),
-            const SizedBox(height: 16),
-            Form(
-              key: _formKey,
-              child: Column(
+        body: LayoutBuilder(
+          builder: (context, constraints) => Center(
+            child: SizedBox(
+              width: constraints.maxWidth < 540 ? constraints.maxWidth : 540,
+              height: constraints.maxHeight,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
                 children: [
-                  CampoTexto(
-                    texto: "Nombre de usuario",
-                    controller: _nombreController,
-                    tipoTeclado: TextInputType.name,
-                    validator: _viewModel.validarNombreUsuario,
-                    textInputAction: TextInputAction.next,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(22),
+                    child: Stack(
+                      alignment: Alignment.bottomLeft,
+                      children: [
+                        Image.asset(
+                          'assets/images/ejemplo_sala.png',
+                          width: double.infinity,
+                          height: constraints.maxHeight > 700 ? 220 : 150,
+                          fit: BoxFit.cover,
+                          semanticLabel: 'Sala de eventos reservable',
+                        ),
+                        const Positioned.fill(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [Colors.transparent, Color(0xCC17291F)],
+                              ),
+                            ),
+                          ),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.all(20),
+                          child: Text(
+                            'Haz sitio para lo extraordinario.',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontFamily: 'PlayfairDisplay',
+                              fontSize: 25,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 16),
-                  CampoTexto(
-                    texto: "Contraseña",
-                    controller: _contrasenaController,
-                    ocultarTexto: true,
-                    validator: _viewModel.validarContrasena,
-                    textInputAction: TextInputAction.done,
+                  const SizedBox(height: 24),
+                  const TextoApp(
+                    texto: 'Iniciar sesión',
+                    tipo: TipoTexto.titulo,
+                  ),
+                  const SizedBox(height: 6),
+                  const TextoApp(
+                    texto:
+                        'Qué bueno verte. Accede para seguir con tus planes.',
+                    tipo: TipoTexto.descripcion,
+                  ),
+                  const SizedBox(height: 20),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (widget.cuentaCreada) ...[
+                            _avisoCuentaCreada(),
+                            const SizedBox(height: 16),
+                          ],
+                          Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: AppColors.superficieSuave,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.lightbulb_outline,
+                                  color: AppColors.verdeOscuro,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    'Prueba la cuenta de demostración: ${_viewModel.usuarioDemo.nombre}.',
+                                    style: const TextStyle(
+                                      color: AppColors.verdeOscuro,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          Form(
+                            key: _formKey,
+                            child: Column(
+                              children: [
+                                CampoTexto(
+                                  texto: 'Nombre de usuario',
+                                  controller: _nombreController,
+                                  tipoTeclado: TextInputType.name,
+                                  icono: Icons.person_outline,
+                                  validator: _viewModel.validarNombreUsuario,
+                                  textInputAction: TextInputAction.next,
+                                ),
+                                const SizedBox(height: 14),
+                                CampoTexto(
+                                  texto: 'Contraseña',
+                                  controller: _contrasenaController,
+                                  ocultarTexto: true,
+                                  icono: Icons.lock_outline,
+                                  validator: _viewModel.validarContrasena,
+                                  textInputAction: TextInputAction.done,
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (_viewModel.error.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            Semantics(
+                              liveRegion: true,
+                              child: Text(
+                                _viewModel.error,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: _limpiar,
+                                  child: const Text('Limpiar'),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: TextButton(
+                                  onPressed: _explorarEspacios,
+                                  child: const Text('Explorar espacios'),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  const Center(
+                    child: Text(
+                      '¿Todavía no estás registrado?',
+                      style: TextStyle(color: AppColors.textoSecundario),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  OutlinedButton.icon(
+                    onPressed: _abrirRegistro,
+                    icon: const Icon(Icons.person_add_alt_1),
+                    label: const Text('Crear cuenta'),
                   ),
                 ],
               ),
             ),
-            if (_viewModel.error.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Text(
-                _viewModel.error,
-                style: const TextStyle(
-                  color: Colors.red,
-                  fontWeight: FontWeight.bold,
+          ),
+        ),
+        bottomNavigationBar: SafeArea(
+          minimum: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+          child: Align(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 500),
+              child: SizedBox(
+                width: double.infinity,
+                child: BotonGrande(
+                  texto: 'ENTRAR',
+                  icono: CupertinoIcons.square_arrow_right,
+                  onPressed: _entrar,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _avisoCuentaCreada() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE6F1E8),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.check_circle_outline, color: AppColors.verdeOscuro),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Cuenta creada. Ya puedes iniciar sesión',
+                  style: TextStyle(
+                    color: AppColors.verdeOscuro,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
-            const SizedBox(height: 16),
-            BotonGrande(
-              texto: "ENTRAR",
-              icono: CupertinoIcons.square_arrow_right,
-              onPressed: _entrar,
-            ),
-            const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Boton(
-                texto: "Limpiar",
-                color: const Color(0xFF5C5F93),
-                onPressed: _limpiar,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Boton(
-                texto: "Explorar espacios",
-                color: const Color(0xFF5D9178),
-                onPressed: _explorarEspacios,
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            Text(
-              "¿Todavía no estás registrado?",
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-
-            const SizedBox(height: 16),
-
-            Align(
-              alignment: Alignment.centerLeft,
-              child: SizedBox(
-                width: 170.0,
-                height: 33.0,
-                child: Boton(
-                  texto: "Crear cuenta",
-                  color: Color(0xFFA753AD),
-                  onPressed: _abrirRegistro,
-                ),
-              ),
-            ),
+          ),
+          if (widget.correoRegistro != null) ...[
+            const SizedBox(height: 6),
+            Text('Correo registrado: ${widget.correoRegistro}'),
           ],
-        ),
+          if (widget.contrasenaRegistro != null)
+            const Text('Contraseña registrada'),
+        ],
       ),
     );
   }

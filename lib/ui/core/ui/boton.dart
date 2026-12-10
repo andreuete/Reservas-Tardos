@@ -11,8 +11,11 @@ class Boton extends StatelessWidget {
   Widget build(BuildContext context) {
     return FilledButton(
       onPressed: onPressed,
-      style: FilledButton.styleFrom(backgroundColor: color),
-      child: Text(texto, style: const TextStyle(fontSize: 18)),
+      style: FilledButton.styleFrom(
+        backgroundColor: color,
+        foregroundColor: Colors.white,
+      ),
+      child: Text(texto),
     );
   }
 }

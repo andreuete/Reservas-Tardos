@@ -21,16 +21,19 @@ class BotonGrande extends StatelessWidget {
         onPressed: onPressed,
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.verde,
-          foregroundColor: Colors.black,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
         ),
-        icon: Icon(icono, size: 24, color: Colors.white),
+        icon: Icon(icono, size: 21, color: Colors.white),
         label: Text(
           texto,
           style: const TextStyle(
-            fontSize: 20,
+            fontSize: 15,
             fontWeight: FontWeight.bold,
             color: Colors.white,
+            letterSpacing: 0.6,
           ),
         ),
       ),

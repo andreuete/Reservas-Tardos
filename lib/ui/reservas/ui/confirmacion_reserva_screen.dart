@@ -54,105 +54,169 @@ class _ConfirmacionReservaScreenState extends State<ConfirmacionReservaScreen> {
     return ListenableBuilder(
       listenable: _viewModel,
       builder: (context, _) => Scaffold(
-        appBar: AppBarTardo(titulo: 'Confirmar reserva', onBack: _volverAtras),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Text(
-              _viewModel.confirmada
-                  ? '¡Reserva confirmada!'
-                  : 'Revisa los datos antes de confirmar',
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'El importe se calcula con la tarifa del espacio, la duración y los extras seleccionados.',
-            ),
-            const SizedBox(height: 12),
-            ReservaTarjeta(reserva: _viewModel.reservaMostrada),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    _filaDesglose(
-                      'Duración',
-                      '${widget.reserva.duracion.inMinutes / 60} h',
-                    ),
-                    _filaDesglose(
-                      'Tarifa por hora',
-                      formatearPrecio(
-                        widget.reserva.tarifaHoraCentimos,
-                        widget.reserva.moneda,
+        appBar: AppBarTardo(
+          titulo: 'Revisión de reserva',
+          onBack: _volverAtras,
+        ),
+        body: LayoutBuilder(
+          builder: (context, constraints) => Center(
+            child: SizedBox(
+              width: constraints.maxWidth > 1000 ? 800 : constraints.maxWidth,
+              height: constraints.maxHeight,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+                children: [
+                  if (_viewModel.confirmada)
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE6F1E8),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: const Row(
+                        children: [
+                          Icon(
+                            Icons.check_circle,
+                            color: AppColors.verdeOscuro,
+                            size: 30,
+                          ),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              '¡Reserva confirmada!',
+                              style: TextStyle(
+                                color: AppColors.verdeOscuro,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 18,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  else ...[
+                    const Text(
+                      'RESERVA',
+                      style: TextStyle(
+                        color: AppColors.verde,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.7,
                       ),
                     ),
-                    _filaDesglose(
-                      'Subtotal del espacio',
-                      formatearPrecio(
-                        widget.reserva.subtotalEspacioCentimos,
-                        widget.reserva.moneda,
-                      ),
-                    ),
-                    _filaDesglose(
-                      'Subtotal de extras',
-                      formatearPrecio(
-                        widget.reserva.subtotalServiciosCentimos,
-                        widget.reserva.moneda,
-                      ),
-                    ),
-                    const Divider(),
-                    _filaDesglose(
-                      'Total',
-                      formatearPrecio(
-                        widget.reserva.precioTotalCentimos,
-                        widget.reserva.moneda,
-                      ),
-                      negrita: true,
+                    const SizedBox(height: 5),
+                    Text(
+                      'Revisa los datos antes de confirmar',
+                      style: Theme.of(context).textTheme.headlineMedium,
                     ),
                   ],
+                  const SizedBox(height: 8),
+                  const Text(
+                    'El importe se calcula con la tarifa del espacio, la duración y los extras seleccionados.',
+                    style: TextStyle(color: AppColors.textoSecundario),
+                  ),
+                  const SizedBox(height: 18),
+                  ReservaTarjeta(reserva: _viewModel.reservaMostrada),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Desglose del importe',
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                          const SizedBox(height: 10),
+                          _filaDesglose(
+                            'Duración',
+                            '${widget.reserva.duracion.inMinutes / 60} h',
+                          ),
+                          _filaDesglose(
+                            'Tarifa por hora',
+                            formatearPrecio(
+                              widget.reserva.tarifaHoraCentimos,
+                              widget.reserva.moneda,
+                            ),
+                          ),
+                          _filaDesglose(
+                            'Subtotal del espacio',
+                            formatearPrecio(
+                              widget.reserva.subtotalEspacioCentimos,
+                              widget.reserva.moneda,
+                            ),
+                          ),
+                          _filaDesglose(
+                            'Subtotal de extras',
+                            formatearPrecio(
+                              widget.reserva.subtotalServiciosCentimos,
+                              widget.reserva.moneda,
+                            ),
+                          ),
+                          const Divider(),
+                          _filaDesglose(
+                            'Total',
+                            formatearPrecio(
+                              widget.reserva.precioTotalCentimos,
+                              widget.reserva.moneda,
+                            ),
+                            negrita: true,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (!_viewModel.confirmada) ...[
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: () => context.pop(),
+                      icon: const Icon(Icons.edit_outlined),
+                      label: const Text('Volver a editar'),
+                    ),
+                  ],
+                  if (_viewModel.error.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        _viewModel.error,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+        bottomNavigationBar: SafeArea(
+          minimum: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+          child: Align(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _viewModel.confirmada
+                      ? () => context.go('/mis-reservas')
+                      : _confirmar,
+                  icon: Icon(
+                    _viewModel.confirmada
+                        ? Icons.calendar_month
+                        : Icons.check_circle_outline,
+                  ),
+                  label: Text(
+                    _viewModel.confirmada
+                        ? 'Ver mis reservas'
+                        : 'Confirmar reserva',
+                  ),
                 ),
               ),
             ),
-            if (!_viewModel.confirmada) ...[
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                onPressed: () => context.pop(),
-                icon: const Icon(Icons.edit_outlined),
-                label: const Text('Volver a editar'),
-              ),
-            ],
-            if (_viewModel.error.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(
-                _viewModel.error,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.error,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: _viewModel.confirmada
-                  ? () => context.go('/mis-reservas')
-                  : _confirmar,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.verde,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-              ),
-              icon: Icon(
-                _viewModel.confirmada
-                    ? Icons.calendar_month
-                    : Icons.check_circle_outline,
-              ),
-              label: Text(
-                _viewModel.confirmada
-                    ? 'Ver mis reservas'
-                    : 'Confirmar reserva',
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

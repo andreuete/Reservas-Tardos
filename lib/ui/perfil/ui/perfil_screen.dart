@@ -21,7 +21,13 @@ class ProfileHeader extends StatelessWidget {
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(50),
-          child: Image.asset(imagen, width: 88, height: 88, fit: BoxFit.cover),
+          child: Image.asset(
+            imagen,
+            width: 88,
+            height: 88,
+            fit: BoxFit.cover,
+            semanticLabel: 'Foto de perfil de $nombre',
+          ),
         ),
         const SizedBox(width: 15),
         Expanded(
@@ -87,84 +93,129 @@ class _UserProfileState extends State<UserProfile> {
               }
             },
           ),
-          body: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              ProfileHeader(
-                nombre: usuario.nombre,
-                imagen: usuario.imagenAsset,
-              ),
-              const SizedBox(height: 8),
-              Text(usuario.correo),
-              const SizedBox(height: 24),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  color: AppColors.morado,
-                ),
-                child: Row(
+          body: LayoutBuilder(
+            builder: (context, constraints) => Center(
+              child: SizedBox(
+                width: constraints.maxWidth > 1000 ? 900 : constraints.maxWidth,
+                height: constraints.maxHeight,
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 36),
                   children: [
-                    _estadistica(
-                      'Reservas activas',
-                      _viewModel.reservasActivas,
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ProfileHeader(
+                              nombre: usuario.nombre,
+                              imagen: usuario.imagenAsset,
+                            ),
+                            const SizedBox(height: 10),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 103),
+                              child: Text(
+                                usuario.correo,
+                                style: const TextStyle(
+                                  color: AppColors.textoSecundario,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                    Container(width: 1, height: 56, color: Colors.white),
-                    _estadistica(
-                      'Eventos organizados',
-                      usuario.eventosOrganizados,
+                    const SizedBox(height: 16),
+                    Card(
+                      color: AppColors.verdeOscuro,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 20,
+                          horizontal: 12,
+                        ),
+                        child: Row(
+                          children: [
+                            _estadistica(
+                              'Reservas activas',
+                              _viewModel.reservasActivas,
+                            ),
+                            Container(
+                              width: 1,
+                              height: 56,
+                              color: Colors.white.withValues(alpha: 0.3),
+                            ),
+                            _estadistica(
+                              'Eventos organizados',
+                              usuario.eventosOrganizados,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    Text(
+                      'Cuenta y preferencias',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      height: 62,
+                      child: ButtonProfile(
+                        texto: 'Mis reservas',
+                        icono: CupertinoIcons.calendar,
+                        color: Colors.white,
+                        onPressed: () => context.go('/mis-reservas'),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 62,
+                      child: ButtonProfile(
+                        texto: 'Mis eventos',
+                        icono: CupertinoIcons.person_3_fill,
+                        color: Colors.white,
+                        onPressed: () => _mostrarAviso(
+                          'La gestión de eventos estará disponible próximamente.',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Card(
+                      child: SwitchListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 3,
+                        ),
+                        secondary: const Icon(
+                          CupertinoIcons.bell,
+                          color: AppColors.verdeOscuro,
+                        ),
+                        title: const Text('Notificaciones'),
+                        subtitle: const Text('Avisos sobre tus reservas'),
+                        value: _viewModel.notificacionesActivadas,
+                        onChanged: _viewModel.cambiarNotificaciones,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      height: 54,
+                      child: OutlinedButton.icon(
+                        onPressed: _cerrarSesion,
+                        icon: const Icon(Icons.logout),
+                        label: const Text('Cerrar sesión'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Theme.of(context).colorScheme.error,
+                          side: BorderSide(
+                            color: Theme.of(context).colorScheme.error
+                                .withValues(alpha: 0.35),
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
-              const TextoApp(texto: 'Tu cuenta', tipo: TipoTexto.subtitulo),
-              const SizedBox(height: 8),
-              SizedBox(
-                height: 50,
-                child: ButtonProfile(
-                  texto: 'Mis reservas',
-                  icono: CupertinoIcons.calendar,
-                  color: Colors.white,
-                  onPressed: () => context.go('/mis-reservas'),
-                ),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 50,
-                child: ButtonProfile(
-                  texto: 'Mis eventos',
-                  icono: CupertinoIcons.person_3_fill,
-                  color: Colors.white,
-                  onPressed: () => _mostrarAviso(
-                    'La gestión de eventos estará disponible próximamente.',
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              SwitchListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                tileColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                secondary: const Icon(CupertinoIcons.bell),
-                title: const Text('Notificaciones'),
-                subtitle: const Text('Avisos sobre tus reservas'),
-                value: _viewModel.notificacionesActivadas,
-                onChanged: _viewModel.cambiarNotificaciones,
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 50,
-                child: ButtonProfile(
-                  texto: 'Cerrar sesión',
-                  icono: CupertinoIcons.square_arrow_left,
-                  color: Colors.white,
-                  onPressed: _cerrarSesion,
-                ),
-              ),
-            ],
+            ),
           ),
         );
       },
