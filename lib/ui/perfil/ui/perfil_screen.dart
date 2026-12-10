@@ -161,10 +161,7 @@ class _UserProfileState extends State<UserProfile> {
                   texto: 'Cerrar sesión',
                   icono: CupertinoIcons.square_arrow_left,
                   color: Colors.white,
-                  onPressed: () {
-                    widget.sesionViewModel?.cerrarSesion();
-                    context.go('/login');
-                  },
+                  onPressed: _cerrarSesion,
                 ),
               ),
             ],
@@ -197,5 +194,31 @@ class _UserProfileState extends State<UserProfile> {
 
   void _mostrarAviso(String texto) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
+  }
+
+  Future<void> _cerrarSesion() async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Cerrar sesión'),
+        content: const Text(
+          'Se cerrará tu sesión y se eliminará el borrador de reserva activo.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Cerrar sesión'),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted || confirmar != true) return;
+    widget.sesionViewModel?.cerrarSesion();
+    if (mounted) context.go('/login');
   }
 }

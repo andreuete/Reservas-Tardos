@@ -24,14 +24,66 @@ void main() {
 
       expect(sesion.haySesion, isTrue);
       expect(sesion.consultarSesion()?.id, usuario.id);
+      expect(sesion.hayBorradorActivo, isTrue);
 
       sesion.cerrarSesion();
 
       expect(sesion.haySesion, isFalse);
       expect(sesion.usuarioActual, isNull);
       expect(sesion.destinoPendiente, isNull);
+      expect(sesion.hayBorradorActivo, isFalse);
     },
   );
+
+  testWidgets('logout asks for confirmation and blocks private routes', (
+    WidgetTester tester,
+  ) async {
+    final repositories = AppRepositories.demo();
+    repositories.sesion.iniciarSesion(
+      repositories.usuarios.obtenerUsuarioDemo(),
+    );
+    repositories.sesion.marcarBorradorActivo();
+    final router = createAppRouter(
+      initialLocation: '/perfil',
+      repositories: repositories,
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Cerrar sesión'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cerrar sesión'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Se cerrará tu sesión y se eliminará el borrador de reserva activo.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Cerrar sesión'), findsWidgets);
+
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(repositories.sesion.haySesion, isTrue);
+    expect(repositories.sesion.hayBorradorActivo, isTrue);
+
+    await tester.tap(find.text('Cerrar sesión').last);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.widgetWithText(FilledButton, 'Cerrar sesión'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(repositories.sesion.haySesion, isFalse);
+    expect(repositories.sesion.hayBorradorActivo, isFalse);
+    expect(router.routeInformationProvider.value.uri.path, '/login');
+  });
 
   testWidgets('login identifies the demo user by name', (
     WidgetTester tester,
@@ -116,9 +168,10 @@ void main() {
 
     expect(usuario?.nombre, 'Nueva cuenta');
     expect(usuario?.correo, 'nuevo@ejemplo.com');
+    expect(usuario?.contrasena, 'clave');
     expect(
       repositories.usuarios.registrarUsuario(
-        nombre: 'Otra cuenta',
+        nombre: '  NUEVA CUENTA  ',
         correo: 'NUEVO@EJEMPLO.COM',
         contrasena: 'otra-clave',
       ),
@@ -156,30 +209,35 @@ void main() {
         find.text('El correo electrónico no puede estar vacío.'),
         findsOneWidget,
       );
+      expect(find.text('La contraseña no puede estar vacía.'), findsOneWidget);
+      expect(find.text('Confirma la contraseña.'), findsOneWidget);
       expect(find.text('Debes aceptar las condiciones.'), findsOneWidget);
 
       await tester.enterText(camposRegistro.at(0), '  Nueva cuenta  ');
-      await tester.enterText(camposRegistro.at(1), 'no-es-correo');
+      await tester.enterText(camposRegistro.at(1), 'nuevo@ejemplo.com');
       await tester.enterText(camposRegistro.at(2), 'clave-nueva');
-      await tester.enterText(camposRegistro.at(3), 'clave-nueva');
+      await tester.enterText(camposRegistro.at(3), 'clave-distinta');
       await tester.ensureVisible(find.byType(CheckboxListTile));
       await tester.tap(find.byType(CheckboxListTile));
       await tester.tap(find.text('REGISTRAR'));
       await tester.pumpAndSettle();
-      expect(
-        find.text('Introduce un correo electrónico válido.'),
-        findsOneWidget,
-      );
+      expect(find.text('Las contraseñas no coinciden.'), findsOneWidget);
 
+      await tester.enterText(camposRegistro.at(0), DatosDemo.usuario.nombre);
       await tester.enterText(camposRegistro.at(1), DatosDemo.usuario.correo);
+      await tester.enterText(camposRegistro.at(3), 'clave-nueva');
       await tester.tap(find.text('REGISTRAR'));
       await tester.pumpAndSettle();
 
       expect(find.text('Este correo ya está registrado'), findsOneWidget);
       expect(repositories.usuarios.obtenerTodos(), hasLength(1));
 
+      await tester.enterText(camposRegistro.at(0), '  Nueva cuenta  ');
       await tester.enterText(camposRegistro.at(1), '  nuevo@ejemplo.com  ');
-      await tester.tap(find.text('REGISTRAR'));
+      await tester.enterText(camposRegistro.at(3), 'clave-nueva');
+      await tester.ensureVisible(find.text('REGISTRAR'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('REGISTRAR'), warnIfMissed: false);
       await tester.pumpAndSettle();
 
       expect(router.routeInformationProvider.value.uri.path, '/login');
@@ -188,6 +246,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Correo registrado: nuevo@ejemplo.com'), findsOneWidget);
+      expect(find.text('Contraseña registrada'), findsOneWidget);
       expect(repositories.sesion.haySesion, isFalse);
       expect(repositories.sesion.destinoPendiente, '/mis-reservas');
 
@@ -198,7 +257,7 @@ void main() {
       );
       expect(
         tester.widget<TextFormField>(camposLogin.at(1)).controller?.text,
-        isEmpty,
+        'clave-nueva',
       );
       await tester.enterText(camposLogin.at(1), 'clave-nueva');
       await tester.scrollUntilVisible(

@@ -66,6 +66,7 @@ GoRouter createAppRouter({
           mostrarFlecha: state.uri.queryParameters['mostrarFlecha'] == 'true',
           nombreInicial: state.uri.queryParameters['nombre'],
           correoRegistro: state.uri.queryParameters['correo'],
+          contrasenaRegistro: state.uri.queryParameters['contrasena'],
           cuentaCreada: state.uri.queryParameters['registro'] == 'ok',
         ),
       ),

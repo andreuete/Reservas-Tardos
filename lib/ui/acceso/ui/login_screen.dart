@@ -13,6 +13,7 @@ class Login extends StatefulWidget {
   final bool mostrarFlecha;
   final String? nombreInicial;
   final String? correoRegistro;
+  final String? contrasenaRegistro;
   final bool cuentaCreada;
   final UsuariosRepository usuariosRepository;
   final SesionViewModel? sesionViewModel;
@@ -24,6 +25,7 @@ class Login extends StatefulWidget {
     this.mostrarFlecha = false,
     this.nombreInicial,
     this.correoRegistro,
+    this.contrasenaRegistro,
     this.cuentaCreada = false,
   });
 
@@ -45,7 +47,9 @@ class _LoginState extends State<Login> {
     _viewModel = LoginViewModel(usuariosRepository: widget.usuariosRepository);
     final demo = _viewModel.usuarioDemo;
     _nombreInicial = widget.nombreInicial ?? demo.nombre;
-    _contrasenaInicial = widget.cuentaCreada ? '' : demo.contrasena;
+    _contrasenaInicial =
+        widget.contrasenaRegistro ??
+        (widget.cuentaCreada ? '' : demo.contrasena);
     _nombreController = TextEditingController(text: _nombreInicial);
     _contrasenaController = TextEditingController(text: _contrasenaInicial);
   }
@@ -108,6 +112,8 @@ class _LoginState extends State<Login> {
             ),
             if (widget.correoRegistro != null)
               Text('Correo registrado: ${widget.correoRegistro}'),
+            if (widget.contrasenaRegistro != null)
+              const Text('Contraseña registrada'),
             const SizedBox(height: 8),
           ],
           Text('Acceso de demostración para ${_viewModel.usuarioDemo.nombre}.'),

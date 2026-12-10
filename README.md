@@ -68,10 +68,10 @@ La aplicación incluye un usuario válido para recorrer las funciones que aún
 usan la cuenta demostrativa:
 
 - **Nombre:** Mapi Mientos
-- **Correo:** `mapimientos69@gmail.com`
+- **Correo de referencia:** `mapimientos69@gmail.com`
+- **Contraseña:** `demo1234`
 
-No es necesario introducir una contraseña real: el acceso actual es una
-demostración de navegación y no valida credenciales.
+El acceso usa el nombre de usuario y la contraseña registrados.
 
 ## Directrices de diseño
 

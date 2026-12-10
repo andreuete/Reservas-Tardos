@@ -83,7 +83,7 @@ class _RegisterState extends State<Register> {
                   texto: 'Nombre de usuario',
                   controller: _nombreController,
                   tipoTeclado: TextInputType.name,
-                  validator: _viewModel.validarNombre,
+                  validator: _viewModel.validarNombreDisponible,
                   textInputAction: TextInputAction.next,
                 ),
                 const SizedBox(height: 16),
@@ -195,6 +195,7 @@ class _RegisterState extends State<Register> {
       queryParameters: {
         'nombre': usuario.nombre,
         'correo': usuario.correo,
+        'contrasena': usuario.contrasena,
         'registro': 'ok',
       },
     ).query;

@@ -34,6 +34,7 @@ class _NuevaReservaScreenState extends State<NuevaReservaScreen> {
   @override
   void initState() {
     super.initState();
+    widget.sesionViewModel?.marcarBorradorActivo();
     _viewModel = NuevaReservaViewModel(
       espaciosRepository: widget.espaciosRepository,
       usuario:

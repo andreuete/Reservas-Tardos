@@ -16,6 +16,17 @@ class RegistroViewModel {
     return null;
   }
 
+  String? validarNombreDisponible(String? valor) {
+    final nombre = valor?.trim() ?? '';
+    if (nombre.isEmpty) return 'El nombre de usuario no puede estar vacío.';
+    if (usuariosRepository.obtenerTodos().any(
+      (usuario) => usuario.nombre.trim().toLowerCase() == nombre.toLowerCase(),
+    )) {
+      return 'Este usuario ya está registrado';
+    }
+    return null;
+  }
+
   String? validarCorreo(String? valor) {
     final correo = valor?.trim() ?? '';
     if (correo.isEmpty) return 'El correo electrónico no puede estar vacío.';
@@ -53,7 +64,7 @@ class RegistroViewModel {
       correo: correo,
       contrasena: contrasena,
     );
-    _error = usuario == null ? 'Este correo ya está registrado' : '';
+    _error = usuario == null ? 'Este usuario o correo ya está registrado' : '';
     return usuario;
   }
 }

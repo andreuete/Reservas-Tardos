@@ -14,11 +14,15 @@ class SesionViewModel extends ChangeNotifier {
   Usuario? get usuarioSesion => _usuarioActual;
   bool get haySesion => _usuarioActual != null;
   String? get destinoPendiente => _destinoPendiente;
+  bool get hayBorradorActivo => _borradoresActivos;
 
   Usuario? consultarSesion() => _usuarioActual;
 
   void iniciarSesion(Usuario usuario) {
     if (_usuarioActual?.id == usuario.id) return;
+    if (_usuarioActual != null) {
+      limpiarBorradores();
+    }
     _usuarioActual = usuario;
     notifyListeners();
   }
@@ -41,12 +45,15 @@ class SesionViewModel extends ChangeNotifier {
     _borradoresActivos = true;
   }
 
+  void limpiarBorradores() {
+    if (!_borradoresActivos) return;
+    _borradoresActivos = false;
+  }
+
   void cerrarSesion() {
     _usuarioActual = null;
     _destinoPendiente = null;
-    if (_borradoresActivos) {
-      _borradoresActivos = false;
-    }
+    limpiarBorradores();
     notifyListeners();
   }
 }

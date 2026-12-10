@@ -31,9 +31,12 @@ class UsuariosRepository {
     required String correo,
     required String contrasena,
   }) {
+    final nombreNormalizado = nombre.trim().toLowerCase();
     final correoNormalizado = correo.trim().toLowerCase();
     if (_usuarios.any(
-      (usuario) => usuario.correo.trim().toLowerCase() == correoNormalizado,
+      (usuario) =>
+          usuario.nombre.trim().toLowerCase() == nombreNormalizado ||
+          usuario.correo.trim().toLowerCase() == correoNormalizado,
     )) {
       return null;
     }
