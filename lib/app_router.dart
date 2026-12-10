@@ -156,6 +156,7 @@ GoRouter createAppRouter({
           return ConfirmacionReservaScreen(
             reserva: reserva,
             reservasRepository: appRepositories.reservas,
+            espaciosRepository: appRepositories.espacios,
             sesionViewModel: sesion,
           );
         },
@@ -174,6 +175,7 @@ GoRouter createAppRouter({
           return ConfirmacionReservaScreen(
             reserva: reserva,
             reservasRepository: appRepositories.reservas,
+            espaciosRepository: appRepositories.espacios,
             sesionViewModel: sesion,
           );
         },
@@ -185,6 +187,7 @@ GoRouter createAppRouter({
         builder: (context, state) => ConfirmacionReservaScreen(
           reserva: state.extra as Reserva,
           reservasRepository: appRepositories.reservas,
+          espaciosRepository: appRepositories.espacios,
           sesionViewModel: sesion,
         ),
       ),

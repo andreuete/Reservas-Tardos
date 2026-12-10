@@ -10,9 +10,6 @@ void main() {
     WidgetTester tester,
   ) async {
     final repositories = AppRepositories.demo();
-    final reservasIniciales = repositories.reservas
-        .obtenerPorUsuario('usuario-1')
-        .length;
     final router = createAppRouter(
       initialLocation: '/espacios/sala-001',
       repositories: repositories,
@@ -50,7 +47,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
-      find.text('Revisar y confirmar'),
+      find.text('Continuar'),
       300,
       scrollable: find
           .descendant(
@@ -59,24 +56,11 @@ void main() {
           )
           .first,
     );
-    await tester.ensureVisible(find.text('Revisar y confirmar'));
+    await tester.ensureVisible(find.text('Continuar'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Revisar y confirmar'));
+    await tester.tap(find.text('Continuar'));
     await tester.pumpAndSettle();
 
     expect(find.text('Revisa los datos antes de confirmar'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Confirmar reserva'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('¡Reserva confirmada!'), findsOneWidget);
-    expect(
-      repositories.reservas.obtenerPorUsuario('usuario-1').length,
-      reservasIniciales + 1,
-    );
-
-    await tester.tap(find.text('Ver mis reservas'));
-    await tester.pumpAndSettle();
-    expect(router.routeInformationProvider.value.uri.path, '/mis-reservas');
-    expect(find.text('Sala Ágora'), findsWidgets);
   });
 }

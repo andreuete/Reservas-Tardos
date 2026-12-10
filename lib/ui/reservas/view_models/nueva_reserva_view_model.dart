@@ -15,6 +15,8 @@ class NuevaReservaViewModel extends ChangeNotifier {
   String _actividadSeleccionada;
   int _asistentes = 1;
   final Set<String> _extrasSeleccionados = {};
+  late final DateTime _inicioInicial;
+  late final DateTime _finInicial;
 
   NuevaReservaViewModel({
     required EspaciosRepository espaciosRepository,
@@ -30,7 +32,10 @@ class NuevaReservaViewModel extends ChangeNotifier {
        _actividadSeleccionada = _resolverEspacio(
          espaciosRepository,
          espacioInicialId,
-       ).actividades.first;
+       ).actividades.first {
+    _inicioInicial = _inicio;
+    _finInicial = _fin;
+  }
 
   Espacio get espacioSeleccionado => _espacioSeleccionado;
   DateTime get inicio => _inicio;
@@ -42,12 +47,28 @@ class NuevaReservaViewModel extends ChangeNotifier {
       _espacioSeleccionado.serviciosDisponibles;
   List<Espacio> get espacios => _espaciosRepository.obtenerTodos();
   List<String> get actividades => _espacioSeleccionado.actividades;
-  bool get horarioValido => _fin.isAfter(_inicio);
+  bool get inicioPasado => _inicio.isBefore(DateTime.now());
+  bool get horasEnPunto => _inicio.minute == 0 && _fin.minute == 0;
+  bool get mismoDia =>
+      _inicio.year == _fin.year &&
+      _inicio.month == _fin.month &&
+      _inicio.day == _fin.day;
+  bool get duracionMinima =>
+      !duracion.isNegative && duracion >= const Duration(hours: 1);
+  bool get horarioValido =>
+      !inicioPasado &&
+      horasEnPunto &&
+      mismoDia &&
+      duracionMinima &&
+      _fin.isAfter(_inicio);
   bool get disponibilidadValida => _espacioSeleccionado.disponibilidad.any(
     (dia) =>
         dia.fecha.year == _inicio.year &&
         dia.fecha.month == _inicio.month &&
         dia.fecha.day == _inicio.day &&
+        mismoDia &&
+        duracionMinima &&
+        horasEnPunto &&
         dia.franjas.any(
           (franja) =>
               franja.disponible &&
@@ -82,6 +103,29 @@ class NuevaReservaViewModel extends ChangeNotifier {
       actividades.contains(_actividadSeleccionada) &&
       _asistentes > 0 &&
       _asistentes <= _espacioSeleccionado.aforo;
+
+  String get mensajeHorario {
+    if (inicioPasado) return 'La hora de inicio no puede estar en el pasado.';
+    if (!horasEnPunto) return 'Las horas deben comenzar en punto.';
+    if (!mismoDia) return 'La entrada y la salida deben ser del mismo día.';
+    if (!duracionMinima) return 'La reserva debe durar al menos una hora.';
+    if (!_fin.isAfter(_inicio)) {
+      return 'La hora de fin debe ser posterior a la de inicio.';
+    }
+    if (!disponibilidadValida) {
+      return 'El horario elegido no está disponible para este espacio.';
+    }
+    return '';
+  }
+
+  void limpiar() {
+    _inicio = _inicioInicial;
+    _fin = _finInicial;
+    _actividadSeleccionada = _espacioSeleccionado.actividades.first;
+    _asistentes = 1;
+    _extrasSeleccionados.clear();
+    notifyListeners();
+  }
 
   void seleccionarEspacio(String id) {
     final espacio = _resolverEspacio(_espaciosRepository, id);
@@ -136,13 +180,7 @@ class NuevaReservaViewModel extends ChangeNotifier {
   }
 
   void seleccionarHoraFin(TimeOfDay hora) {
-    _fin = DateTime(
-      _fin.year,
-      _fin.month,
-      _fin.day,
-      hora.hour,
-      hora.minute,
-    );
+    _fin = DateTime(_fin.year, _fin.month, _fin.day, hora.hour, hora.minute);
     notifyListeners();
   }
 
@@ -182,10 +220,7 @@ class NuevaReservaViewModel extends ChangeNotifier {
     );
   }
 
-  static Espacio _resolverEspacio(
-    EspaciosRepository repository,
-    String? id,
-  ) {
+  static Espacio _resolverEspacio(EspaciosRepository repository, String? id) {
     final espacios = repository.obtenerTodos();
     if (espacios.isEmpty) {
       throw StateError('No hay espacios disponibles para reservar.');

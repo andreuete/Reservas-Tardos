@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:reservas_tardo/data/repositories/reservas_repository.dart';
+import 'package:reservas_tardo/data/repositories/espacios_repository.dart';
 import 'package:reservas_tardo/domain/models/reserva.dart';
 import 'package:reservas_tardo/ui/core/ui/app_bar_tardo.dart';
 import 'package:reservas_tardo/ui/core/ui/app_colors.dart';
@@ -12,12 +13,14 @@ import 'package:reservas_tardo/ui/acceso/view_models/sesion_view_model.dart';
 class ConfirmacionReservaScreen extends StatefulWidget {
   final Reserva reserva;
   final ReservasRepository reservasRepository;
+  final EspaciosRepository? espaciosRepository;
   final SesionViewModel? sesionViewModel;
 
   const ConfirmacionReservaScreen({
     super.key,
     required this.reserva,
     required this.reservasRepository,
+    this.espaciosRepository,
     this.sesionViewModel,
   });
 
@@ -35,6 +38,7 @@ class _ConfirmacionReservaScreenState extends State<ConfirmacionReservaScreen> {
     _viewModel = ConfirmacionReservaViewModel(
       reserva: widget.reserva,
       reservasRepository: widget.reservasRepository,
+      espaciosRepository: widget.espaciosRepository,
       sesionViewModel: widget.sesionViewModel,
     );
   }
@@ -50,10 +54,7 @@ class _ConfirmacionReservaScreenState extends State<ConfirmacionReservaScreen> {
     return ListenableBuilder(
       listenable: _viewModel,
       builder: (context, _) => Scaffold(
-        appBar: AppBarTardo(
-          titulo: 'Confirmar reserva',
-          onBack: () => context.pop(),
-        ),
+        appBar: AppBarTardo(titulo: 'Confirmar reserva', onBack: _volverAtras),
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -70,18 +71,66 @@ class _ConfirmacionReservaScreenState extends State<ConfirmacionReservaScreen> {
             const SizedBox(height: 12),
             ReservaTarjeta(reserva: _viewModel.reservaMostrada),
             Card(
-              child: ListTile(
-                leading: const Icon(Icons.payments_outlined),
-                title: const Text('Total de la reserva'),
-                trailing: Text(
-                  formatearPrecio(
-                    widget.reserva.precioTotalCentimos,
-                    widget.reserva.moneda,
-                  ),
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    _filaDesglose(
+                      'Duración',
+                      '${widget.reserva.duracion.inMinutes / 60} h',
+                    ),
+                    _filaDesglose(
+                      'Tarifa por hora',
+                      formatearPrecio(
+                        widget.reserva.tarifaHoraCentimos,
+                        widget.reserva.moneda,
+                      ),
+                    ),
+                    _filaDesglose(
+                      'Subtotal del espacio',
+                      formatearPrecio(
+                        widget.reserva.subtotalEspacioCentimos,
+                        widget.reserva.moneda,
+                      ),
+                    ),
+                    _filaDesglose(
+                      'Subtotal de extras',
+                      formatearPrecio(
+                        widget.reserva.subtotalServiciosCentimos,
+                        widget.reserva.moneda,
+                      ),
+                    ),
+                    const Divider(),
+                    _filaDesglose(
+                      'Total',
+                      formatearPrecio(
+                        widget.reserva.precioTotalCentimos,
+                        widget.reserva.moneda,
+                      ),
+                      negrita: true,
+                    ),
+                  ],
                 ),
               ),
             ),
+            if (!_viewModel.confirmada) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () => context.pop(),
+                icon: const Icon(Icons.edit_outlined),
+                label: const Text('Volver a editar'),
+              ),
+            ],
+            if (_viewModel.error.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                _viewModel.error,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.error,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             FilledButton.icon(
               onPressed: _viewModel.confirmada
@@ -110,13 +159,36 @@ class _ConfirmacionReservaScreenState extends State<ConfirmacionReservaScreen> {
   }
 
   void _confirmar() {
-    _viewModel.confirmar();
+    if (_viewModel.confirmar()) {
+      context.go('/reservas/${Uri.encodeComponent(widget.reserva.id)}');
+    }
+  }
+
+  void _volverAtras() {
     if (_viewModel.confirmada) {
       context.go('/reservas/${Uri.encodeComponent(widget.reserva.id)}');
-      return;
+    } else if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(
+        '/espacios/${Uri.encodeComponent(widget.reserva.espacio.id)}/reservar',
+      );
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('La reserva se ha confirmado.')),
+  }
+
+  Widget _filaDesglose(String etiqueta, String valor, {bool negrita = false}) {
+    final estilo = TextStyle(
+      fontWeight: negrita ? FontWeight.bold : FontWeight.normal,
+      fontSize: negrita ? 18 : 15,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Expanded(child: Text(etiqueta, style: estilo)),
+          Text(valor, style: estilo),
+        ],
+      ),
     );
   }
 }
