@@ -17,6 +17,10 @@ class NuevaReservaViewModel extends ChangeNotifier {
   final Set<String> _extrasSeleccionados = {};
   late final DateTime _inicioInicial;
   late final DateTime _finInicial;
+  late final String _espacioInicialId;
+  late final String _actividadInicial;
+  late final int _asistentesInicial;
+  late final Set<String> _extrasIniciales;
 
   NuevaReservaViewModel({
     required EspaciosRepository espaciosRepository,
@@ -35,6 +39,10 @@ class NuevaReservaViewModel extends ChangeNotifier {
        ).actividades.first {
     _inicioInicial = _inicio;
     _finInicial = _fin;
+    _espacioInicialId = _espacioSeleccionado.id;
+    _actividadInicial = _actividadSeleccionada;
+    _asistentesInicial = _asistentes;
+    _extrasIniciales = Set<String>.unmodifiable({});
   }
 
   Espacio get espacioSeleccionado => _espacioSeleccionado;
@@ -77,6 +85,14 @@ class NuevaReservaViewModel extends ChangeNotifier {
         ),
   );
   Duration get duracion => _fin.difference(_inicio);
+  bool get hayCambios =>
+      _espacioSeleccionado.id != _espacioInicialId ||
+      _inicio != _inicioInicial ||
+      _fin != _finInicial ||
+      _actividadSeleccionada != _actividadInicial ||
+      _asistentes != _asistentesInicial ||
+      !_extrasSeleccionados.containsAll(_extrasIniciales) ||
+      !_extrasIniciales.containsAll(_extrasSeleccionados);
 
   List<ServicioExtra> get extrasElegidos => List.unmodifiable(
     _espacioSeleccionado.serviciosDisponibles.where(
@@ -119,10 +135,14 @@ class NuevaReservaViewModel extends ChangeNotifier {
   }
 
   void limpiar() {
+    _espacioSeleccionado = _resolverEspacio(
+      _espaciosRepository,
+      _espacioInicialId,
+    );
     _inicio = _inicioInicial;
     _fin = _finInicial;
-    _actividadSeleccionada = _espacioSeleccionado.actividades.first;
-    _asistentes = 1;
+    _actividadSeleccionada = _actividadInicial;
+    _asistentes = _asistentesInicial;
     _extrasSeleccionados.clear();
     notifyListeners();
   }

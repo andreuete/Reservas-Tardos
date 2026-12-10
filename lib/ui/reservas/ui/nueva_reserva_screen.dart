@@ -31,6 +31,10 @@ class NuevaReservaScreen extends StatefulWidget {
 class _NuevaReservaScreenState extends State<NuevaReservaScreen> {
   late final NuevaReservaViewModel _viewModel;
   final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _fechaInicioController;
+  late final TextEditingController _horaInicioController;
+  late final TextEditingController _fechaFinController;
+  late final TextEditingController _horaFinController;
 
   @override
   void initState() {
@@ -43,10 +47,21 @@ class _NuevaReservaScreenState extends State<NuevaReservaScreen> {
           widget.usuariosRepository.obtenerUsuarioDemo(),
       espacioInicialId: widget.espacioInicialId,
     );
+    _fechaInicioController = TextEditingController();
+    _horaInicioController = TextEditingController();
+    _fechaFinController = TextEditingController();
+    _horaFinController = TextEditingController();
+    _sincronizarControladores();
+    widget.sesionViewModel?.registrarLimpiadorBorrador(_restablecerBorrador);
   }
 
   @override
   void dispose() {
+    widget.sesionViewModel?.liberarLimpiadorBorrador();
+    _fechaInicioController.dispose();
+    _horaInicioController.dispose();
+    _fechaFinController.dispose();
+    _horaFinController.dispose();
     _viewModel.dispose();
     super.dispose();
   }
@@ -57,161 +72,174 @@ class _NuevaReservaScreenState extends State<NuevaReservaScreen> {
       listenable: _viewModel,
       builder: (context, _) {
         final espacio = _viewModel.espacioSeleccionado;
-        return Scaffold(
-          appBar: AppBarTardo(
-            titulo: 'Nueva reserva',
-            onBack: _volverAlDetalle,
-            onPerfil: () => context.push('/perfil'),
-          ),
-          body: Form(
-            key: _formKey,
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                const TextoApp(
-                  texto: 'Espacio seleccionado',
-                  tipo: TipoTexto.subtitulo,
-                ),
-                const SizedBox(height: 8),
-                _selectorEspacio(espacio),
-                const SizedBox(height: 20),
-                const TextoApp(texto: 'Actividad', tipo: TipoTexto.subtitulo),
-                DropdownButtonFormField<String>(
-                  key: ValueKey(_viewModel.actividadSeleccionada),
-                  initialValue: _viewModel.actividadSeleccionada,
-                  decoration: const InputDecoration(
-                    labelText: 'Actividad admitida',
-                    border: OutlineInputBorder(),
+        _sincronizarControladores();
+        return PopScope(
+          canPop: !_viewModel.hayCambios,
+          onPopInvokedWithResult: (didPop, result) async {
+            if (didPop) return;
+            await _abandonarFormulario();
+          },
+          child: Scaffold(
+            appBar: AppBarTardo(
+              titulo: 'Nueva reserva',
+              onBack: _volverAlDetalle,
+              onPerfil: () =>
+                  _abandonarNavegacion(() => context.push('/perfil')),
+            ),
+            body: Form(
+              key: _formKey,
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  const TextoApp(
+                    texto: 'Espacio seleccionado',
+                    tipo: TipoTexto.subtitulo,
                   ),
-                  items: _viewModel.actividades
-                      .map(
-                        (actividad) => DropdownMenuItem(
-                          value: actividad,
-                          child: Text(actividad),
+                  const SizedBox(height: 8),
+                  _selectorEspacio(espacio),
+                  const SizedBox(height: 20),
+                  const TextoApp(texto: 'Actividad', tipo: TipoTexto.subtitulo),
+                  DropdownButtonFormField<String>(
+                    key: ValueKey(_viewModel.actividadSeleccionada),
+                    initialValue: _viewModel.actividadSeleccionada,
+                    decoration: const InputDecoration(
+                      labelText: 'Actividad admitida',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: _viewModel.actividades
+                        .map(
+                          (actividad) => DropdownMenuItem(
+                            value: actividad,
+                            child: Text(actividad),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (actividad) {
+                      if (actividad != null) {
+                        _viewModel.seleccionarActividad(actividad);
+                      }
+                    },
+                    validator: (actividad) =>
+                        actividad == null ||
+                            !_viewModel.actividades.contains(actividad)
+                        ? 'Selecciona una actividad admitida.'
+                        : null,
+                  ),
+                  const SizedBox(height: 16),
+                  DropdownButtonFormField<int>(
+                    key: ValueKey(_viewModel.asistentes),
+                    initialValue: _viewModel.asistentes,
+                    decoration: const InputDecoration(
+                      labelText: 'Número de asistentes',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: List.generate(
+                      espacio.aforo,
+                      (index) => DropdownMenuItem(
+                        value: index + 1,
+                        child: Text('${index + 1}'),
+                      ),
+                    ),
+                    onChanged: (asistentes) {
+                      if (asistentes != null) {
+                        _viewModel.seleccionarAsistentes(asistentes);
+                      }
+                    },
+                    validator: (asistentes) =>
+                        asistentes == null ||
+                            asistentes < 1 ||
+                            asistentes > espacio.aforo
+                        ? 'Selecciona un número de asistentes válido.'
+                        : null,
+                  ),
+                  const SizedBox(height: 24),
+                  const TextoApp(
+                    texto: 'Fecha y hora',
+                    tipo: TipoTexto.subtitulo,
+                  ),
+                  const SizedBox(height: 8),
+                  _selectorFechaHora(
+                    etiqueta: 'Inicio',
+                    fecha: _viewModel.inicio,
+                    controladorFecha: _fechaInicioController,
+                    controladorHora: _horaInicioController,
+                    seleccionarDia: () => _seleccionarDia(esInicio: true),
+                    seleccionarHora: () => _seleccionarHora(esInicio: true),
+                  ),
+                  const SizedBox(height: 12),
+                  _selectorFechaHora(
+                    etiqueta: 'Fin',
+                    fecha: _viewModel.fin,
+                    controladorFecha: _fechaFinController,
+                    controladorHora: _horaFinController,
+                    seleccionarDia: () => _seleccionarDia(esInicio: false),
+                    seleccionarHora: () => _seleccionarHora(esInicio: false),
+                  ),
+                  if (_viewModel.mensajeHorario.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        _viewModel.mensajeHorario,
+                        style: const TextStyle(color: Colors.red),
+                      ),
+                    ),
+                  const SizedBox(height: 24),
+                  const TextoApp(
+                    texto: 'Servicios adicionales',
+                    tipo: TipoTexto.subtitulo,
+                  ),
+                  if (espacio.serviciosDisponibles.isEmpty)
+                    const Text('Este espacio no ofrece extras.')
+                  else
+                    ...espacio.serviciosDisponibles.map(
+                      (servicio) => CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: _viewModel.extrasSeleccionados.contains(
+                          servicio.id,
                         ),
-                      )
-                      .toList(),
-                  onChanged: (actividad) {
-                    if (actividad != null) {
-                      _viewModel.seleccionarActividad(actividad);
-                    }
-                  },
-                  validator: (actividad) =>
-                      actividad == null ||
-                          !_viewModel.actividades.contains(actividad)
-                      ? 'Selecciona una actividad admitida.'
-                      : null,
-                ),
-                const SizedBox(height: 16),
-                DropdownButtonFormField<int>(
-                  key: ValueKey(_viewModel.asistentes),
-                  initialValue: _viewModel.asistentes,
-                  decoration: const InputDecoration(
-                    labelText: 'Número de asistentes',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: List.generate(
-                    espacio.aforo,
-                    (index) => DropdownMenuItem(
-                      value: index + 1,
-                      child: Text('${index + 1}'),
-                    ),
-                  ),
-                  onChanged: (asistentes) {
-                    if (asistentes != null) {
-                      _viewModel.seleccionarAsistentes(asistentes);
-                    }
-                  },
-                  validator: (asistentes) =>
-                      asistentes == null ||
-                          asistentes < 1 ||
-                          asistentes > espacio.aforo
-                      ? 'Selecciona un número de asistentes válido.'
-                      : null,
-                ),
-                const SizedBox(height: 24),
-                const TextoApp(
-                  texto: 'Fecha y hora',
-                  tipo: TipoTexto.subtitulo,
-                ),
-                const SizedBox(height: 8),
-                _selectorFechaHora(
-                  etiqueta: 'Inicio',
-                  fecha: _viewModel.inicio,
-                  seleccionarDia: () => _seleccionarDia(esInicio: true),
-                  seleccionarHora: () => _seleccionarHora(esInicio: true),
-                ),
-                const SizedBox(height: 12),
-                _selectorFechaHora(
-                  etiqueta: 'Fin',
-                  fecha: _viewModel.fin,
-                  seleccionarDia: () => _seleccionarDia(esInicio: false),
-                  seleccionarHora: () => _seleccionarHora(esInicio: false),
-                ),
-                if (_viewModel.mensajeHorario.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(
-                      _viewModel.mensajeHorario,
-                      style: const TextStyle(color: Colors.red),
-                    ),
-                  ),
-                const SizedBox(height: 24),
-                const TextoApp(
-                  texto: 'Servicios adicionales',
-                  tipo: TipoTexto.subtitulo,
-                ),
-                if (espacio.serviciosDisponibles.isEmpty)
-                  const Text('Este espacio no ofrece extras.')
-                else
-                  ...espacio.serviciosDisponibles.map(
-                    (servicio) => CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      value: _viewModel.extrasSeleccionados.contains(
-                        servicio.id,
-                      ),
-                      title: Text(servicio.nombre),
-                      subtitle: Text(
-                        '${servicio.descripcion}\n${formatearPrecio(servicio.precioCentimos, espacio.moneda)} por reserva',
-                      ),
-                      controlAffinity: ListTileControlAffinity.leading,
-                      onChanged: (_) => _viewModel.alternarExtra(servicio.id),
-                    ),
-                  ),
-                const SizedBox(height: 20),
-                _resumenPrecio(),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _limpiar,
-                        icon: const Icon(Icons.cleaning_services_outlined),
-                        label: const Text('Limpiar'),
+                        title: Text(servicio.nombre),
+                        subtitle: Text(
+                          '${servicio.descripcion}\n${formatearPrecio(servicio.precioCentimos, espacio.moneda)} por reserva',
+                        ),
+                        controlAffinity: ListTileControlAffinity.leading,
+                        onChanged: (_) => _viewModel.alternarExtra(servicio.id),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _volverAlDetalle,
-                        icon: const Icon(Icons.arrow_back),
-                        label: const Text('Volver'),
+                  const SizedBox(height: 20),
+                  _resumenPrecio(),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: _limpiar,
+                          icon: const Icon(Icons.cleaning_services_outlined),
+                          label: const Text('Limpiar'),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                FilledButton.icon(
-                  onPressed: _continuar,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.verde,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: _volverAlDetalle,
+                          icon: const Icon(Icons.arrow_back),
+                          label: const Text('Volver'),
+                        ),
+                      ),
+                    ],
                   ),
-                  icon: const Icon(Icons.check_circle_outline),
-                  label: const Text('Continuar'),
-                ),
-              ],
+                  const SizedBox(height: 10),
+                  FilledButton.icon(
+                    onPressed: _continuar,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.verde,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    icon: const Icon(Icons.check_circle_outline),
+                    label: const Text('Continuar'),
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -247,6 +275,8 @@ class _NuevaReservaScreenState extends State<NuevaReservaScreen> {
   Widget _selectorFechaHora({
     required String etiqueta,
     required DateTime fecha,
+    required TextEditingController controladorFecha,
+    required TextEditingController controladorHora,
     required VoidCallback seleccionarDia,
     required VoidCallback seleccionarHora,
   }) {
@@ -262,12 +292,12 @@ class _NuevaReservaScreenState extends State<NuevaReservaScreen> {
             OutlinedButton.icon(
               onPressed: seleccionarDia,
               icon: const Icon(Icons.calendar_today),
-              label: Text(_formatearDia(fecha)),
+              label: Text(controladorFecha.text),
             ),
             OutlinedButton.icon(
               onPressed: seleccionarHora,
               icon: const Icon(Icons.schedule),
-              label: Text(_formatearHora(fecha)),
+              label: Text(controladorHora.text),
             ),
           ],
         ),
@@ -332,14 +362,107 @@ class _NuevaReservaScreenState extends State<NuevaReservaScreen> {
     );
   }
 
-  void _limpiar() {
-    _viewModel.limpiar();
-    _formKey.currentState?.reset();
+  void _sincronizarControladores() {
+    _establecerTexto(_fechaInicioController, _formatearDia(_viewModel.inicio));
+    _establecerTexto(_horaInicioController, _formatearHora(_viewModel.inicio));
+    _establecerTexto(_fechaFinController, _formatearDia(_viewModel.fin));
+    _establecerTexto(_horaFinController, _formatearHora(_viewModel.fin));
+    widget.sesionViewModel?.marcarBorradorModificado(_viewModel.hayCambios);
   }
 
-  void _volverAlDetalle() {
-    context.go(
-      '/espacios/${Uri.encodeComponent(_viewModel.espacioSeleccionado.id)}',
+  void _establecerTexto(TextEditingController controller, String value) {
+    if (controller.text != value) {
+      controller.value = TextEditingValue(
+        text: value,
+        selection: TextSelection.collapsed(offset: value.length),
+      );
+    }
+  }
+
+  Future<void> _limpiar() async {
+    if (!_viewModel.hayCambios) {
+      _viewModel.limpiar();
+      _formKey.currentState?.reset();
+      _sincronizarControladores();
+      return;
+    }
+
+    final confirmar = await _confirmarAbandono(
+      titulo: 'Limpiar reserva',
+      contenido: 'Se perderán los cambios introducidos y se restaurarán los datos iniciales de la reserva.',
+      accion: 'Limpiar',
+    );
+    if (!mounted || confirmar != true) return;
+    _viewModel.limpiar();
+    _formKey.currentState?.reset();
+    _sincronizarControladores();
+  }
+
+  void _restablecerBorrador() {
+    _viewModel.limpiar();
+    if (!mounted) return;
+    _formKey.currentState?.reset();
+    _sincronizarControladores();
+  }
+
+  Future<void> _volverAlDetalle() async {
+    await _abandonarNavegacion(
+      () => context.go(
+        '/espacios/${Uri.encodeComponent(_viewModel.espacioSeleccionado.id)}',
+      ),
+    );
+  }
+
+  Future<void> _abandonarFormulario() async {
+    if (!_viewModel.hayCambios) {
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/explorar');
+      }
+      return;
+    }
+    await _abandonarNavegacion(
+      () => context.canPop() ? context.pop() : context.go('/explorar'),
+    );
+  }
+
+  Future<void> _abandonarNavegacion(VoidCallback navegar) async {
+    if (!_viewModel.hayCambios) {
+      navegar();
+      return;
+    }
+    final confirmar = await _confirmarAbandono(
+      titulo: 'Abandonar reserva',
+      contenido: 'Se perderán los cambios actuales de la reserva si sales de este formulario.',
+      accion: 'Abandonar',
+    );
+    if (!mounted || confirmar != true) return;
+    widget.sesionViewModel?.limpiarBorradores();
+    navegar();
+  }
+
+  Future<bool?> _confirmarAbandono({
+    required String titulo,
+    required String contenido,
+    required String accion,
+  }) {
+    return showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(titulo),
+        content: Text(contenido),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(accion),
+          ),
+        ],
+      ),
     );
   }
 

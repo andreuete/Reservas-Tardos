@@ -10,8 +10,7 @@ flutter pub get
 flutter run
 ```
 
-Versión del proyecto: Flutter/Dart configuradas por el SDK instalado
-(SDK Dart `^3.13.4`, aplicación Flutter).
+SDK comprobado: Flutter `3.47.5`, canal stable, Dart `3.13.4`.
 
 ## Comprobar
 

@@ -39,7 +39,9 @@ class EspaciosRepository {
         dto.aforo <= 0 ||
         dto.precioHoraCentimos < 0 ||
         dto.actividades.isEmpty) {
-      throw StateError('Los datos de origen del espacio ${dto.id} no son válidos.');
+      throw StateError(
+        'Los datos de origen del espacio ${dto.id} no son válidos.',
+      );
     }
 
     return Espacio(

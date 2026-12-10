@@ -52,4 +52,23 @@ void main() {
     expect(viewModel.duracionMinima, isFalse);
     expect(viewModel.puedeConfirmar, isFalse);
   });
+
+  test('detects draft changes and restores the initial values', () {
+    final repositories = AppRepositories.demo();
+    final viewModel = NuevaReservaViewModel(
+      espaciosRepository: repositories.espacios,
+      usuario: repositories.usuarios.obtenerUsuarioDemo(),
+      espacioInicialId: 'sala-001',
+    );
+    addTearDown(viewModel.dispose);
+
+    expect(viewModel.hayCambios, isFalse);
+
+    viewModel.alternarExtra('agora-cafe');
+    expect(viewModel.hayCambios, isTrue);
+
+    viewModel.limpiar();
+    expect(viewModel.hayCambios, isFalse);
+    expect(viewModel.extrasSeleccionados, isEmpty);
+  });
 }

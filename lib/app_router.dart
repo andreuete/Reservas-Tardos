@@ -76,8 +76,10 @@ GoRouter createAppRouter({
             Register(usuariosRepository: appRepositories.usuarios),
       ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) =>
-            MainNavigation(navigationShell: navigationShell),
+        builder: (context, state, navigationShell) => MainNavigation(
+          navigationShell: navigationShell,
+          sesionViewModel: sesion,
+        ),
         branches: [
           StatefulShellBranch(
             routes: [

@@ -49,3 +49,7 @@ app.*.map.json
 
 # mierdas varias
 TAREAS.md
+
+# lo que pepe no vol
+/.dart_tool/
+/build/

@@ -7,11 +7,7 @@ class EspacioTarjeta extends StatelessWidget {
   final Espacio espacio;
   final VoidCallback onTap;
 
-  const EspacioTarjeta({
-    super.key,
-    required this.espacio,
-    required this.onTap,
-  });
+  const EspacioTarjeta({super.key, required this.espacio, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -25,11 +21,7 @@ class EspacioTarjeta extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Image.asset(
-              espacio.imagenAsset,
-              height: 180,
-              fit: BoxFit.cover,
-            ),
+            Image.asset(espacio.imagenAsset, height: 180, fit: BoxFit.cover),
             Padding(
               padding: const EdgeInsets.all(12),
               child: Column(
